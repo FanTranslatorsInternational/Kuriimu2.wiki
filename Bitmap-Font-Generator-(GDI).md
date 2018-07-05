@@ -13,3 +13,11 @@
 12. When you move the cursor in the Characters text box it will automatically update your preview character. You can add any characters you want into the text box. When you Generate, characters are automatically sorted and duplicates are removed.
 13. When only specific characters need special left and right padding values, place the desired character in the preview and then click Add at the bottom to create that character as an adjusted character. Set the padding as necessary to fit the whole character into the red box.
 14. Click generate to see your font laid out on the canvas.
+15. Adjust your settings and per character padding values until all of them are good.
+16. Save your profile so that you don't lose your configuration.
+17. At this point you can set all the margins back to 0, turn off Show Debug Boxes, Generate and then save the GFD with the save button on the main UI. Follow that up with the Export button on the font editor UI to export your new textures to PNG.
+18. Use Kukkii to import the new PNGs back into your TEX file(s).
+19. Move the files into the necessary ARCs (using Karameru if you like) and test in-game!
+
+### Profiles
+The BFG supports saving and loading profiles so that you can bring back previously used settings and not have to memorize what you did last time.
