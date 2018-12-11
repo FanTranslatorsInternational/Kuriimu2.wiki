@@ -16,10 +16,8 @@ This culminated into Kuriimu 2, which is meant to be even more modular and platf
 
 ## Project Description
 
-Kuriimu 2 is meant to provide developers with a standard set of libraries for most common operations like image conversion and interpretation, cryptography, compression and more.
+Like its <a href="https://github.com/IcySon55/Kuriimu">predecessor</a>, Kuriimu 2 still aims to be a general toolkit for common users and fan translators to get their translation organized better.
 
-Kuriimu 2 is also meant to be for "normal" users. Each developer can write a plugin for our framework, so a common user can make use of it through some sort of user interface, might it be a GUI or CLI.
+Kuriimu 2 is also meant to provide developers with a standard set of libraries for most common operations in reverse engineering like cryptography, compression, image conversion and interpretation, and more.
 
-While the interaction with those common users was the main focus of Kuriimu, Kuriimu 2 will still provide user interfaces, but is more driven to the developer side of things. Making all libraries as modular and independant as possible.
-
-That opens up the possibility for developers to use actual functionality provided through our framework not just in our "ecosystem", but also on their own, if they desire.
+Each developer can write their own plugins for our toolkit through our main interfaces or just use the various libraries of our framework in their own tools (in compliance to our license).
