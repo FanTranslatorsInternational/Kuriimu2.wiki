@@ -15,6 +15,17 @@ Komponent is an independant base library used by most plugins developed by the K
 
 ## BinaryReaderX
 
+1. <a href="#brx-description">Description</a>
+1. <a href="#brx-constructors">Constructors</a>
+1. <a href="#read-peek-strings">String reading and peeking</a>
+1. <a href="#seek-alignment">Alignment</a>
+1. <a href="#read-bits">Bit Reading</a>
+1. <a href="#read-generic">Reading generic types</a>
+
+<a name="#brx-description" />
+
+### Description
+
 BinaryReaderX is an extension of System.IO.BinaryReader with the following changes made.
 
 <a name="brx-constructors" />
