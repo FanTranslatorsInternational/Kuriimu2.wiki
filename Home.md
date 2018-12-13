@@ -7,7 +7,7 @@
 
 ## Motivation
 
-In the vast jungle of separate tools for every single game that might be out there, we thought of making a tool that culminates different file types of games into one tool. Thus <a href="https://github.com/IcySon55/Kuriimu">Kuriimu</a> was born.
+In the vast jungle of separate tools for every single game that might be out there, we thought of making a tool that culminates different file types of games into one tool. Thus [[Kuriimu]] was born.
 
 Over the course of the last 2 years, we gathered much experience. Not only in reverse engineering of file formats of different platforms, but also in designing software in general.
 
