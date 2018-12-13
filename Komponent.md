@@ -22,7 +22,7 @@ Komponent is an independant base library used by most plugins developed by the K
 1. <a href="#read-bits">Bit Reading</a>
 1. <a href="#read-generic">Reading generic types</a>
 
-<a name="#brx-description" />
+<a name="brx-description" />
 
 ### Description
 
