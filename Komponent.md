@@ -9,13 +9,13 @@
 
 ## Description
 
-Komponent is an independant base library used by most plugins developed by the Kuriimu 2 dev team. Its main features are <a href="#binaryreaderx">BinaryReaderX</a> and <a href="#binarywriterx">BinaryWriterX</a>, which are encapsulations of System.IO.BinaryReader and System.IO.BinaryWriter.
+Komponent is an independant base library used by most plugins developed by the Kuriimu 2 dev team. Its main features are <a href="#binaryreaderx">BinaryReaderX</a> and <a href="#binarywriterx">BinaryWriterX</a>, which are extensions of System.IO.BinaryReader and System.IO.BinaryWriter.
 
 <a name="binaryreaderx" />
 
 ## BinaryReaderX
 
-BinaryReaderX is an encapsulated System.IO.BinaryReader with the following changes made.
+BinaryReaderX is an extension of System.IO.BinaryReader with the following changes made.
 
 <a name="brx-constructors" />
 
