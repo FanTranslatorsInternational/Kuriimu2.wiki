@@ -21,6 +21,7 @@ Komponent is an independant base library used by most plugins developed by the K
 1. <a href="#seek-alignment">Alignment</a>
 1. <a href="#read-bits">Bit Reading</a>
 1. <a href="#read-generic">Reading generic types</a>
+1. <a href="#read-nibbles">Reading nibbles</a>
 
 <a name="brx-description" />
 
@@ -89,9 +90,9 @@ using (var brx = new BinaryReaderX(ms)) {
 
     str = brx.PeekString(4, 6);     //str now contains " is a "
 
-    //the offset value is always applied to the beginning of a stream
-    brx.BaseStream.Position = 6;
-    str = brx.PeekString(4, 6);         //str now contains " is a "
+    //the offset value is always relative to the current position of the stream
+    brx.BaseStream.Position = 4;
+    str = brx.PeekString(0, 6);         //str now contains " is a "
 
     brx.BaseStream.Position = 0;
     str = brx.PeekString(0, 16, Encoding.UTF8);    //str now contains "This is a string"
@@ -145,7 +146,7 @@ using (var brx = new BinaryReaderX(ms)) {
 
 ### Bit Reading
 
-Some file formats contain bitfields, to hold more data in a smaller range of bytes. To coordinate bit reading the <a href="#brx-contructors">constructors</a> allow the optional parameters bitOrder and blockSize.
+Some file formats contain bitfields, to hold more data in a smaller range of bytes. To coordinate bit reading, the <a href="#brx-contructors">constructors</a> allow the optional parameters bitOrder and blockSize.
 
 To achieve bit reading, a buffer is filled with a certain amount of bytes when reading bits. BlockSize defines how big this buffer is and can only be 1, 2, 4, or 8 bytes, since most file formats are designed to have bitfields with a size of a power of 2.
 
@@ -217,6 +218,33 @@ using (var brx = new BinaryReaderX(ms)) {
 }
 ```
 
+<a name="read-nibbles" />
+
+### Read nibbles
+
+Nibbles are half a byte (so 4 bits) and can be read with ReadNibble. This extension reads the low nibble first and then high nibble next, regardless of endianess. The stream position advances after the low nibble was read.
+
+Example for reading a class based on the following content of a stream <tt>ms</tt>
+
+```
+34 00 35 44
+```
+
+```cs
+using (var brx = new BinaryReaderX(ms)) {
+    var nib1 = brx.ReadNibble();    //nib1 now contains 4
+    //stream position now is 1
+
+    var nib2 = brx.ReadNibble();    //nib2 now contains 3
+    //stream position is still 1
+
+    brx.ReadNibble();    //read 0; position is 2
+    brx.ReadByte();      //read 0x35; reading anything else beside a nibble,
+                         //will read the next value normally and resets the nibble buffer
+    brx.ReadNibble();    //read 4;
+}
+```
+
 <a name="binarywriterx" />
 
 ## BinaryWriterX
@@ -227,6 +255,7 @@ using (var brx = new BinaryReaderX(ms)) {
 1. <a href="#write-alignment-padding">Alignment/Padding</a>
 1. <a href="#write-bits">Bit Writing</a>
 1. <a href="#write-generic">Writing generic types</a>
+1. <a href="#write-nibbles">Writing nibbles</a>
 
 <a name="bwx-description" />
 
@@ -312,17 +341,15 @@ using (var bwx = new BinaryWriterX(ms)) {
 }
 ```
 
-### Needs editing from here on out
+<a name="write-bits" />
 
-<a name="read-bits" />
+### Bit Writing
 
-### Bit Reading
+Some file formats contain bitfields, to hold more data in a smaller ranges of bytes. To coordinate bit writing, the <a href="#bwx-contructors">constructors</a> allow the optional parameters bitOrder and blockSize.
 
-Some file formats contain bitfields, to hold more data in a smaller range of bytes. To coordinate bit reading the <a href="#brx-contructors">constructors</a> allow the optional parameters bitOrder and blockSize.
+To achieve bit writing, a buffer is filled with the bits to write. BlockSize defines how big this buffer can get and can only be 1, 2, 4, or 8 bytes, since most file formats are designed to have bitfields with a size of a power of 2.
 
-To achieve bit reading, a buffer is filled with a certain amount of bytes when reading bits. BlockSize defines how big this buffer is and can only be 1, 2, 4, or 8 bytes, since most file formats are designed to have bitfields with a size of a power of 2.
-
-Like Endianess, there are also 2 different ways to read bits. From most-significant bit or least-significant bit.
+Like Endianess, there are also 2 different ways to write bits. From most-significant bit or least-significant bit.
 There are 4 possible ways to define bitOrder:
 * MSBFirst (most-significant bit first)
 * LSBFirst (least-significant bit first)
@@ -331,49 +358,37 @@ There are 4 possible ways to define bitOrder:
 
 The 2 address modes for bitOrder are meant to set bitOrder dynamically, based on endianess. One can set bitOrder definitly with either MSBFirst or LSBFirst, regardless of endianess.
 
-Example for reading bits based on the following content of a stream <tt>ms</tt>
-
-```
-FF FF 00 01 00 00 00 11 00 00 00 01 22 22 22 22
-FF 01 02 03 00 00 00 00 00 00 00 00 00 00 00 00
-```
+Example for writing bits in a stream <tt>ms</tt>
 
 ```cs
-using (var brx = new BinaryReaderX(ms, ByteOrder.LittleEndian, BitOrder.MSBFirst, 8)) {
-    var value = brx.ReadBits(3);    //value now contains 0 (due to the 8 buffer bytes being read as little endian and most-significant bit first)
-    //the stream position is advanced to 8, due to blockSize being 8
-    //bits are read from the buffer until it's empty
-    //the private bitBuffer currently contains data 0x110000000100FFFF
+using (var bwx = new BinaryWriterX(ms, ByteOrder.LittleEndian, BitOrder.LSBFirst, 4)) {
+    bwx.WriteBits(0x00000007,3);
+    //The stream position isn't advanced until the buffer was completely filled or other write operations are used
+    //The private bitPosition now is 3
+    //Due to BitOrder being LSBFirst the 3 least significant bits of 0x00000007 are written
 
-    //Due to ReadBits returning a long, the result also can only contain up to 64 bits
-    //Reading >64 bits will shift the first read bits out of the result
-    var value2 = brx.ReadBits(65);    //value2 now contains 0x10000000100FFFF2
-    //First the remaining 61 bits of the buffer are read; then the buffer is filled up again with 8 bytes read in little endian; and another 4 bits are read
-    //the very first bit read in this call, was shifted out of the result
-    // stream position is now 16
+    bwx.WriteBits(0x00000007,3);
+    //The private bitPosition now is 6
+    //the bitBuffer is a long and now contains value 0x000000000000003F
 
-    //Reading a normal value will reset the bit buffer
-    var value3 = brx.ReadInt32();    //value3 now contains 0x030201FF
+    bwx.FlushBuffer();
+    //Bits are only written to the stream if the buffer is full, another write operation is used or FlushBuffer is executed
 }
 ```
 
-<a name="read-generic" />
+<a name="write-generic" />
 
-### Reading generic types
+### Writing generic types
 
-Since file formats contain data in different structures, one can use the method ReadStruct<> to read data directly into a class or struct, defining that structure through data types.
+Since file formats contain data in different structures, one can use the method WriteStruct<> to write classes/structs directly to the stream without more code overhead.
 
-ReadStruct<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
+WriteStruct<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
 
-ReadMultiple<> takes in a count and executes ReadStruct<> multiple times. It returns an IEnumerable of the read generic type.
+WriteMultiple<> takes in a count and executes WriteStruct<> multiple times.
 
-Lengths for strings, arrays and List<> need to be decorated with a FixedLengthAttribute or VariableLengthAttribute, else their value will be set to null.
+Lengths for strings, arrays and List<> need to be decorated with a FixedLengthAttribute or VariableLengthAttribute, else their value won't be written.
 
-Example for reading a class based on the following content of a stream <tt>ms</tt>
-
-```
-00 11 11 22 22 22 22 33 33 33 33 33 33 33 33 00
-```
+Example for writing a class in a stream <tt>ms</tt>
 
 ```cs
 public class ExampleClass {
@@ -384,8 +399,44 @@ public class ExampleClass {
     public bool val5;
 }
 
+using (var bwx = new BinaryWriterX(ms)) {
+    var example = new ExampleClass {
+        val1 = 2
+        val2 = 45
+        val3 = 345
+        val4 = 999675435
+        val5 = true
+    }
+
+    bwx.WriteStruct(example);
+    //stream now contains
+    //"02 2D 00 59 01 00 00 2B D6 95 3B 00 00 00 00 01"
+}
+```
+
+<a name="write-nibbles" />
+
+### Writing nibbles
+
+Nibbles are half a byte (so 4 bits) and can be written with WriteNibble. It writes the low nibble first and then high nibble next, regardless of endianess. The stream position advances after the high nibble was written.
+
+Example for reading a class based on the following content of a stream <tt>ms</tt>
+
+```
+34 00 35 44
+```
+
+```cs
 using (var brx = new BinaryReaderX(ms)) {
-    var example = brx.ReadStruct<ExampleClass>();
-    //example.val3 would now contain 0x22222222
+    var nib1 = brx.ReadNibble();    //nib1 now contains 4
+    //stream position now is 1
+
+    var nib2 = brx.ReadNibble();    //nib2 now contains 3
+    //stream position is still 1
+
+    brx.ReadNibble();    //read 0; position is 2
+    brx.ReadByte();      //read 0x35; reading anything else beside a nibble,
+                         //will read the next value normally and resets the nibble buffer
+    brx.ReadNibble();    //read 4;
 }
 ```
