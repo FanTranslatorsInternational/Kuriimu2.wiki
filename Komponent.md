@@ -150,6 +150,8 @@ Some file formats contain bitfields, to hold more data in a smaller range of byt
 
 To achieve bit reading, a buffer is filled with a certain amount of bytes when reading bits. BlockSize defines how big this buffer is and can only be 1, 2, 4, or 8 bytes, since most file formats are designed to have bitfields with a size of a power of 2.
 
+ResetBitBuffer can reset the internal buffer and allows for a new buffer to be read for the following bit readings.
+
 Like Endianess, there are also 2 different ways to read bits. From most-significant bit or least-significant bit.
 There are 4 possible ways to define bitOrder:
 * MSBFirst (most-significant bit first)
