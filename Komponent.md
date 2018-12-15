@@ -202,7 +202,7 @@ ReadStruct<> supports every primitive (signed/unsigned), strings, floating point
 
 ReadMultiple<> takes in a count and executes ReadStruct<> multiple times. It returns an IEnumerable of the read generic type.
 
-Lengths for strings, arrays and List<> need to be decorated with a <a href="#fixedlength-attr">FixedLengthAttribute</a> or <a href="#varlength-attr">VariableLengthAttribute</a>, else their value will be set to null.
+Lengths for strings, arrays and List<> need to be decorated with a <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a>, else their value will be set to null.
 
 Example for reading a class based on the following content of a stream <tt>ms</tt>
 
@@ -393,7 +393,7 @@ WriteStruct<> supports every primitive (signed/unsigned), strings, floating poin
 
 WriteMultiple<> takes in a count and executes WriteStruct<> multiple times.
 
-Lengths for strings, arrays and List<> need to be decorated with a <a href="#fixedlength-attr">FixedLengthAttribute</a> or <a href="#varlength-attr">VariableLengthAttribute</a>, else their value won't be written.
+Lengths for strings, arrays and List<> need to be decorated with a <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a>, else their value won't be written.
 
 Example for writing a class in a stream <tt>ms</tt>
 
