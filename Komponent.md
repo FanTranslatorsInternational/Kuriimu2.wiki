@@ -184,6 +184,9 @@ using (var brx = new BinaryReaderX(ms, ByteOrder.LittleEndian, BitOrder.MSBFirst
 
     //Reading a normal value will reset the bit buffer
     var value3 = brx.ReadInt32();    //value3 now contains 0x030201FF
+
+    //There also is a generic method, which only takes in numeric primitives
+    var value4 = brx.ReadBits<byte>(4);    //value4 now contains 0 and has the type byte
 }
 ```
 
