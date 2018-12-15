@@ -445,3 +445,44 @@ using (var brx = new BinaryReaderX(ms)) {
     brx.ReadNibble();    //read 4;
 }
 ```
+
+<a name="attributes" />
+
+## Attributes
+
+1. <a href="#description-attr">Description</a>
+1. <a href="#endianess-attr">Endianess Attribute</a>
+1. <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a>
+1. <a href="#bitfield-attr">BitField Attribute</a>
+1. <a href="#fixedlength-attr">FixedLength Attribute</a>
+1. <a href="#varlength-attr">VariableLength Attribute</a>
+
+<a name="description-attr" />
+
+### Description
+
+All attributes covered here are only used for Read/WriteStruct<> and Read/WriteMultiple<>.<br>
+They are used to define specific properties for the fields to be read/written properly into the FieldType.
+
+<a name="endianess-attr" />
+
+### Endianess Attribute
+
+This attribute can be applied to classes, structs and fields. It is used to determine the ByteOrder for all following reads/writes on the same or a lower level. Its default ByteOrder is LittleEndian.
+
+Without the attribute the current ByteOrder of the BinaryReader/WriterX is used.
+
+```cs
+[Endianess()]
+public class Example
+{
+    public int var1;    //this value will be read as LittleEndian
+    [Endianess(ByteOrder.BigEndian)]
+    public int var2;    //this value will be read as BigEndian
+    public int var3;    //this value will be read as LittleEndian again
+}
+```
+
+<a name="bitfieldinfo-attr" />
+
+### BitFieldInfoAttribute
