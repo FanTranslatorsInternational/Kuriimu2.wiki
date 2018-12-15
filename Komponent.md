@@ -159,6 +159,8 @@ There are 4 possible ways to define bitOrder:
 * HighestAddressFirst (in combination with LittleEndian equivalent to MSBFirst, in combination with BigEndian equivalent to LSBFirst)
 * LowestAddressFirst (in combination with LittleEndian equivalent to LSBFirst, in combination with BigEndian equivalent to MSBFirst)
 
+There is a 5th BitOrder "Inherit" only usable in combination with <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a>.
+
 The 2 address modes for bitOrder are meant to set bitOrder dynamically, based on endianess. One can set bitOrder definitly with either MSBFirst or LSBFirst, regardless of endianess.
 
 Example for reading bits based on the following content of a stream <tt>ms</tt>
@@ -452,8 +454,8 @@ using (var brx = new BinaryReaderX(ms)) {
 
 1. <a href="#description-attr">Description</a>
 1. <a href="#endianess-attr">Endianess Attribute</a>
-1. <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a>
 1. <a href="#bitfield-attr">BitField Attribute</a>
+1. <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a>
 1. <a href="#fixedlength-attr">FixedLength Attribute</a>
 1. <a href="#varlength-attr">VariableLength Attribute</a>
 
@@ -462,7 +464,8 @@ using (var brx = new BinaryReaderX(ms)) {
 ### Description
 
 All attributes covered here are only used for Read/WriteStruct<> and Read/WriteMultiple<>.<br>
-They are used to define specific properties for the fields to be read/written properly into the FieldType.
+They are used to define specific properties for the fields to be read/written properly into the FieldType.<br>
+All following attributes only show examples on how the attributes get applied to a class/struct and explain some use cases.
 
 <a name="endianess-attr" />
 
@@ -483,6 +486,109 @@ public class Example
 }
 ```
 
+<a name="bitfield-attr" />
+
+### BitField Attribute
+
+This attribute can only be applied to fields. It has to take in a bitCount. This attribute can only be used in combination with the <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a>. If the BitFieldInfo attribute doesn't decorate the class/struct, all BitField attributes are ignored and don't do anything.
+
+```cs
+[BitFieldInfo]
+public class Example
+{
+    public int var1;    //is read normally
+    [BitField(5)]
+    public int var2;    //5 bits get read, in compliance to BitOrder and BlockSize
+                        //of either BitFieldInfo or BinaryReader/WriterX
+    public Exampl2 var3;
+
+    public class Example2
+    {
+        [BitField(6)]
+        public int var1;    //this BitField attribute gets ignored, since the class wasn't decorated with BitFieldInfo
+    }
+}
+```
+
 <a name="bitfieldinfo-attr" />
 
-### BitFieldInfoAttribute
+### BitFieldInfo Attribute
+
+This attribute can be applied to classes and structs. It defines BlockSize and BitOrder for this class. By default BlockSize is 4 and BitOrder is "Inherit", which means it uses the BitOrder of the used BinaryReader/WriterX.
+
+```cs
+[BitFieldInfo]
+public class Example
+{
+    [BitField(5)]
+    public int var1;    //5 bits are read/written, using BlockSize 4 and the BitOrder of the reader/writer
+    [BitField(6)]
+    public byte var2;   //6 bits are read/written
+    [BitField(5)]
+    public int var3;    //5 bits are read/written
+
+    public Exampl2 var4;
+
+    [BitFieldInfo(BlockSize = 2, BitOrder = BitOrder.MSBFirst)]
+    public class Example2
+    {
+        [BitField(6)]
+        public int var1;    //6 bits are read/written, using BlockSize 2 and BitOrder MSBFirst
+                            //since there are still 2 bytes fetched into the bitBuffer, due to BlockSize 4 earlier,
+                            //bits are read out of this buffer, before the changed BlockSize takes effect
+                            //the changed BitOrder however already takes effect, so take that in mind!!
+        [BitField(10)]
+        public int var2;    //the first bitBuffer is now empty, and BlockSize will take effect
+                            //with the next bit reading/writing
+        [BitField(1)]
+        public int var3;    //1 bit is read/written, using BlockSize 2 and BitOrder MSBFirst
+    }
+}
+```
+
+<a name="fixedlength-attr" />
+
+### FixedLength Attribute
+
+This attribute can only be applied to fields. It's used for strings, arrays, and List<> to define their length.
+
+It takes in a length and optionally a StringEncoding enum, which is only used for string reading/writing and is set to ASCII by default.
+
+For writing it throws an exception if the declared length and length of the string, array, or List<> differentiates.
+
+```cs
+public class Example
+{
+    [FieldLength(5)]
+    public byte[] var1;    //reads/writes 5 bytes into an array
+    [FieldLength(3)]
+    public List<int> var2;    //reads/writes 3 ints into a List
+    [FieldLength(6, StringEncoding = StringEncoding.Unicode)]
+    public string var3;    //reads/writes 6 !bytes! and converts them to a string with Unicode;
+                           //in this case the string will be 3 characters long
+}
+```
+
+<a name="varlength-attr" />
+
+### VariableLength Attribute
+
+This attribute can only be applied to fields. It's used for strings, arrays, and List<> to define their length dynamically.
+
+It takes in a FieldName and optionally a StringEncoding enum and Offset. FieldName is used to define the field to take the length value from. Offset defines a fixed change to this field value just for this read/write operation.
+
+For writing it throws an exception if the declared length and length of the string, array, or List<> differentiates.
+
+```cs
+public class Example
+{
+    public int var1;    //assume this field contains the value 5 for this example
+    [VariableLength("var1")]
+    public byte[] var2;    //reads/writes as many bytes as defined by field "var1"; in this example 5 bytes
+    [VariableLength("var1", Offset = 2)]
+    public byte[] var3;    //reads/writes as many bytes as defined by field "var1"; in this example 5 + 2 bytes
+    [VariableLength("var1", Offset = 2, StringEncoding = StringEncoding.Unicode)]
+    public string var4;    //reads/writes as many bytes as defined by field "var1"; in this example 5 + 2 bytes
+                           //those bytes are then converted to a string with the given encoding
+}
+```
