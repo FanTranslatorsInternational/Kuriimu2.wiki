@@ -194,7 +194,7 @@ using (var brx = new BinaryReaderX(ms, ByteOrder.LittleEndian, BitOrder.MSBFirst
 
 ### Reading generic types
 
-Since file formats contain data in different structures, one can use the method ReadStruct<> to read data directly into a class or struct, defining that structure through data types.
+Since file formats contain data in different structures, one can use the method ReadStruct<> to read data directly into a class or struct, defining that structure through fields.
 
 ReadStruct<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
 
