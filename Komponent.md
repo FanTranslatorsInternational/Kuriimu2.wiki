@@ -4,6 +4,10 @@
 1. <a href="#binaryreaderx">BinaryReaderX</a>
 1. <a href="#binarywriterx">BinaryWriterX</a>
 1. <a href="#attributes">Attributes</a>
+1. <a href="#substream">SubStream</a>
+1. <a href="#kmp-searcher">KMP Searcher</a>
+1. <a href="#extensions">Extensions</a>
+1. <a href="#exceptions">Exceptions</a>
 
 <a name="description" />
 
@@ -14,6 +18,8 @@ Komponent is an independant base library used by most plugins developed by the K
 <a name="binaryreaderx" />
 
 ## BinaryReaderX
+
+Namespace: Komponent.IO
 
 1. <a href="#brx-description">Description</a>
 1. <a href="#brx-constructors">Constructors</a>
@@ -256,6 +262,8 @@ using (var brx = new BinaryReaderX(ms)) {
 
 ## BinaryWriterX
 
+Namespace: Komponent.IO
+
 1. <a href="#bwx-description">Description</a>
 1. <a href="#bwx-constructors">Constructors</a>
 1. <a href="#write-strings">String writing</a>
@@ -452,6 +460,8 @@ using (var brx = new BinaryReaderX(ms)) {
 
 ## Attributes
 
+Namespace: Komponent.IO
+
 1. <a href="#description-attr">Description</a>
 1. <a href="#endianess-attr">Endianess Attribute</a>
 1. <a href="#bitfield-attr">BitField Attribute</a>
@@ -592,3 +602,151 @@ public class Example
                            //those bytes are then converted to a string with the given encoding
 }
 ```
+
+<a name="substream" />
+
+## SubStream
+
+Namespace: Komponent.IO
+
+1. <a href="#description-substream">Description</a>
+
+<a name="description-substream" />
+
+### Description
+
+SubStream is an extension for System.IO.Stream. It takes in an input stream, offset and length.
+
+A SubStream constrains access to data in the baseStream to the area defined by offset and length. One can only read and seek in that area. Writing is not possible.<br>
+That extension can be helpful for file formats or data structures that utilize relative offsets. Instead of making those absolute to the fileStream, one can create a SubStream of an area and apply the relative offset directly as an absolute one.
+
+Example stream <tt>ms</tt>
+
+```
+00 00 00 04 00 00 00 05 00 00 00 06
+```
+
+```cs
+using(var sub = new SubStream(ms, 4, 8))
+using(var br = new BinaryReaderX(sub, ByteOrder.BigEndian))
+{
+    br.BaseStream.Position = 4;    //the SubStream starts at position 4 and is 8 bytes long
+                                   //SubStream position 4 is therefore absolute position 8 in ms
+    var value = br.ReadInt32();    //value now contains 6
+}
+```
+
+<a name="kmp-searcher" />
+
+## KMP Searcher
+
+Namespace: Komponent.Tools
+
+1. <a href="#description-kmp">Description</a>
+1. <a href="#constructors-kmp">Constructors</a>
+1. <a href="#search-kmp">Search</a>
+1. <a href="#example-kmp">Example</a>
+
+<a name="description-kmp" />
+
+### Description
+
+Reference explanation and workings of the Knuth-Morris-Pratt algorithm: <a href="https://en.wikipedia.org/wiki/Knuth–Morris–Pratt_algorithm">Wikipedia</a>
+
+This object is a string searching algorithm to search smaller strings in a bigger one faster, through optimizations and rules in comparing decoded strings.
+
+<a name="constructors-kmp" />
+
+### Constructors
+
+The constructor takes in a byte[], which represents the string to search for, decoded with an encoding.
+
+<a name="search-kmp" />
+
+### Search
+
+The exposed method "Search" searches the initial string given through the constructor, with the one given through this method.
+
+This method can either take in a byte[] or BinaryReader.
+
+<a name="example-kmp" />
+
+### Example
+
+```cs
+var str = "This is a string to search in";
+var substr = "is";
+
+var searcher = new KmpSearcher(Encoding.ASCII.GetBytes(substr));
+var offset = searcher.Search(Encoding.ASCII.GetBytes(str));
+//offset now contains 2, since "is" was found first at position 2 in str
+```
+
+<a name="extensions" />
+
+## Extensions
+
+Namespace: Komponent.Tools
+
+1. <a href="#copy-props">Copy Properties</a>
+1. <a href="#hexlify">Hexlify</a>
+
+<a name="copy-props" />
+
+### Copy Properties
+
+Make a copy of all properties of an instance object to another one of the same type.
+
+```cs
+public class Example
+{
+    public int var1;
+}
+```
+
+```cs
+var example = new Example();
+example.var1 = 5;
+
+var example2 = new Example();
+example.CopyProperties(example2);    //example2.var1 now contains 5
+```
+
+<a name="hexlify" />
+
+### Hexlify
+
+Convert a string to a byte[].
+
+```cs
+var str = "001122334455";
+var hex = str.Hexlify();    //hex now contains {0x00, 0x11, 0x22, 0x33, 0x44, 0x55}
+```
+
+<a name="exceptions" />
+
+## Exceptions
+
+Namespace: Komponent.IO
+
+1. <a href="#field-length-mismatch">FieldLengthMismatch Exception</a>
+1. <a href="#unsupported-type">UnsupportedType Exception</a>
+1. <a href="#invalid-bitfieldinfo">InvalidBitFieldInfo Exception</a>
+
+<a name="field-length-mismatch" />
+
+### FieldLengthMismatch Exception
+
+Gets thrown in Read/WriteStruct<> and Read/WriteMultiple<> if the length given through <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a> differentiates from the actual length of the string, array, or List<>
+
+<a name="unsupported-type" />
+
+### UnsupportedType Exception
+
+Gets thrown if the given type for Read/WriteBits<> or a FieldType in Read/WriteStruct<> and Read/WriteMultiple<> is not supported.
+
+<a name="invalid-bitfieldinfo" />
+
+### InvalidBitFieldInfo Exception
+
+Gets thrown in Read/WriteStruct<> and Read/WriteMultiple<> if the BlockSize of a <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a> is neither 1, 2, 4, or 8.
