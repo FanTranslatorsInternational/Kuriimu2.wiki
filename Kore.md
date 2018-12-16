@@ -210,7 +210,7 @@ This class holds information about one file opened by Kore. It inherits from the
 
 #### FileInfo
 
-KoreFileInfo contains a plain System.IO.FileInfo without any changes, based on the file it's loaded for.
+KoreFileInfo contains a plain System.IO.FileInfo without any changes, from the file it's loaded for.
 
 <a name="kfi-prop-adapter" />
 
