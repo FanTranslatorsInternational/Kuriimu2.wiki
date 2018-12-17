@@ -10,7 +10,7 @@
 
 This wiki is best understood if you read the pages in the following order:<br>
 [[Kontract]]<br>
-[[Plugin]]<br>
+[[Plugins]]<br>
 [[Kore]]<br>
 [[Komponent]]
 
