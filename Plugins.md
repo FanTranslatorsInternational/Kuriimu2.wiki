@@ -1,7 +1,7 @@
 ## Plugins
 
 1. <a href="#description">Description</a>
-1. <a href="#how-to">HowTo Plugin</a>
+1. <a href="#how-to-file">HowTo File Plugin</a>
 
 <a name="description" />
 
@@ -11,12 +11,16 @@ Kuriimu2 utilizes DLLs as plugins to extend its file format support.
 
 Those DLLs are written in C# and loaded at runtime using MEF (Microsoft Extensibility Framework). MEF reduces the code required to load dlls at runtime, making it much easier to load them. Additionally it allows loading metadata for a plugin, instead of initializing it, which makes it faster to get metadata and more memory efficient. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel assembly.
 
-<a name="howto" />
+<a name="how-to-file" />
 
-## HowTo Plugin
+## HowTo File Plugin
 
-Coding a basic plugin for Kuriimu2 is just combining different interfaces depending on its needs. If file-bound (which is basically every type of plugin beside game plugins that inherit <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#game-adapter">IGameAdapter</a>) should at least inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> to enable file loading.
+The first type of plugin is the widely used file-based one. It's a plugin that loads a given file and interprets it into a more general and/or readable structure for either the UI or other programs.
 
+Coding a basic file plugin for Kuriimu2 is just combining different interfaces depending on its needs.<br>
+----> Do your edits here Icy <-----
+
+---> And erase this block if not needed <---
 Optionally one can inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to enable save capability and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable pre-load identification of a file.
 
 If a file is not identifiable (since it doesn't inherit from IIdentifyFiles), this plugin will be marked as blind. It will later be listed in the event arguments of <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kore#ident-failed">IdentificationFailed</a>.
