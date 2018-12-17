@@ -9,20 +9,21 @@
 
 Kuriimu2 utilizes DLLs as plugins to extend its file format support.
 
-Those DLLs are written in C# and loaded on runtime using MEF (Microsoft Extensibility Framework). MEF reduces the code required to load dlls at runtime, making it much easier to load them. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel assembly.
+Those DLLs are written in C# and loaded on runtime using MEF (Microsoft Extensibility Framework). MEF reduces the code required to load dlls at runtime, making it much easier to load them. Additionally it allows loading metadata for a plugin, instead of initializing it, which makes it faster to get metadata and more memory efficient. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel assembly.
 
 <a name="howto" />
 
 ## HowTo Plugin
 
-Coding a basic plugin for Kuriimu2 is just combining different interfaces depending on its needs. A plugin should at least inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> to enable the plugin to load a iven file.
-Optionally you can add <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to add a save possibility again and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable your plugin to identify a given file, if it is even able to handle the file.
+Coding a basic plugin for Kuriimu2 is just combining different interfaces depending on its needs. A plugin should at least inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> to enable it loading files.
+
+Optionally one can inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to enable save capability and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable pre-load identification of a file.
 
 If a file is not identifiable (since it doesn't inherit from IIdentifyFiles), this plugin will be marked as blind. It will later be listed in the event arguments of <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kore#ident-failed">IdentificationFailed</a>.
 
 To make use of Kuriimu2s UIs you should also inherit from one of the file type interfaces (text, image, archive, etc.)
 
-To expose the used interface types to MEF and therefore Kuriimu2, one has to "Export" them with the Export attribute given by System.CompositionModel. If one doesn't do that, but the class itself inherits from the interface, it will still be ignored by MEF.
+To expose the used interface types to Kore and therefore Kuriimu2s UIs, one has to "Export" them with the Export attribute given by System.CompositionModel. If one doesn't do that, but the class itself inherits from the interface, it will still be ignored by Kore.
 
 Information about PluginExtensionInfo and PluginInfo can be found <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#attributes">here</a>.
 
