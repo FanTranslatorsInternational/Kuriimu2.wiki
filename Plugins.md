@@ -21,7 +21,7 @@ Coding a basic file plugin for Kuriimu2 is just combining different interfaces d
 
 The general implementation order for plugin interfaces goes as follows:
 * Type (`top level`): `ITextAdapter`, `IImageAdapter`, `IArchiveAdapter`, `etc...`
-* File Capability: `IIdentifyFiles`, `ICreateFiles`, `ILoadFiles`, ISaveFiles`
+* File Capability: `IIdentifyFiles`, `ICreateFiles`, `ILoadFiles`, `ISaveFiles`
 * Type Functionality: `IAddEntries`, `IImportImages`, `IAddFiles`, `etc...`
 
 This is for style, readability and consistency between plugins.
