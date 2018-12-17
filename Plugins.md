@@ -31,9 +31,9 @@ Example:
 ```cs
 using System.CompositionModel;
 
-[Export(typeof(IIdentifyFiles))]    //exporting IIdentifyFiles, so MEF recognizes this plugin as identifiable
-[Export(typeof(ILoadFiles))]        //exporting ILoadFiles, so MEF recognizes this plugin as loadable
-//without exporting IImageAdapter, MEF won't know that this plugin is actually an image plugin
+[Export(typeof(IIdentifyFiles))]    //exporting IIdentifyFiles, so Kore recognizes this plugin as identifiable
+[Export(typeof(ILoadFiles))]        //exporting ILoadFiles, so Kore recognizes this plugin as loadable
+//without exporting IImageAdapter, Kore won't know that this plugin is actually an image plugin
   //and therefore Kuriimu2 won't be able to read its images and doesn't load them into the UI
 [PluginExtensionInfo("*.ext")]
 [PluginInfo("11111-1111-111", "PluginName", "ShortName", "Author", "Website", "Description")]
