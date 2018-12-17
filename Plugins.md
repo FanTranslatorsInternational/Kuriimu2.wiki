@@ -30,11 +30,7 @@ You should normally only implement a single `top level` interface per plugin def
 
 You should only include the interfaces that your plugin can properly support. An example of incorrect usage would be to implement `IIdentifyFiles` but then have the `Identify()` function do a poor job where it returns false-positives very often for files that the plugin doesn't actually deal with.
 
-OPF: Maybe the next two paragraphs can simply be a link to the full interface details page?
-
-Optionally one can inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to enable save capability and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable pre-load identification of a file.
-
-If a file is not identifiable (since it doesn't inherit from IIdentifyFiles), this plugin will be marked as blind. It will later be listed in the event arguments of <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kore#ident-failed">IdentificationFailed</a>.
+If a plugin does not identify files (since it doesn't implement `IIdentifyFiles`), it will be treated by Kore as a [[Blind Plugin]]. This will make it a candidate for manual plugin loading and also list it in the event arguments of the <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kore#ident-failed">IdentificationFailed</a> event.
 
 To make use of Kuriimu2's UI you need to implement one of the `top level` interfaces. This also requires that you export the interface type via the MEF Export attribute from the System.CompositionModel assembly. Plugins that don't export the interface will be ignored by Kore since all plugins are loaded via MEF imports.
 
@@ -44,10 +40,12 @@ Example:
 ```cs
 using System.CompositionModel;
 
-[Export(typeof(IIdentifyFiles))] // Export IIdentifyFiles so Kore allows auto-selection of this plugin.
-[Export(typeof(ILoadFiles))]     // Export ILoadFiles so Kore allows this plugin to receive loaded files.
+[Export(typeof(Plugin))]         // Exporting the Plugin itself makes it available for direct referencing via MEF by other plugins.
+// [Export(typeof(IImageAdapter))]
 // Without exporting IImageAdapter, Kore won't know that this plugin is actually an image plugin
 // and thus the Kuriimu2 UI won't load the plugin at all.
+[Export(typeof(IIdentifyFiles))] // Export IIdentifyFiles so Kore allows auto-selection of this plugin.
+[Export(typeof(ILoadFiles))]     // Export ILoadFiles so Kore allows this plugin to receive loaded files.
 [PluginInfo("GUID", "Name", "ShortName", "Author", "Website", "Description")]
 [PluginExtensionInfo("*.ext")]   // Defines the extension(s) that this plugin looks for by default.
 public class Plugin : IImageAdapter, IIdentifyFiles, ILoadFiles
@@ -57,7 +55,7 @@ public class Plugin : IImageAdapter, IIdentifyFiles, ILoadFiles
     public bool Identify(string filename)
     {
         // Here the file gets read, to identify it and to check if this plugin can handle it.
-        // Not inheriting from IIdentifyFiles makes Kore treat this plugin as a [[Blind Plugin]].
+        // Not inheriting from IIdentifyFiles makes Kore treat this plugin as a Blind Plugin.
     }
 
     public void Load(string filename)
