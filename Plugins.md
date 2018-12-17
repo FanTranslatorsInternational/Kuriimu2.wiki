@@ -15,7 +15,7 @@ Those DLLs are written in C# and loaded at runtime using MEF (Microsoft Extensib
 
 ## HowTo Plugin
 
-Coding a basic plugin for Kuriimu2 is just combining different interfaces depending on its needs. A plugin should at least inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> to enable it loading files.
+Coding a basic plugin for Kuriimu2 is just combining different interfaces depending on its needs. If file-bound (which is basically every type of plugin beside game plugins that inherit <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#game-adapter">IGameAdapter</a>) should at least inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> to enable file loading.
 
 Optionally one can inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to enable save capability and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable pre-load identification of a file.
 
