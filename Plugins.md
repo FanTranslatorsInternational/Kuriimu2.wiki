@@ -17,49 +17,58 @@ Those DLLs are written in C# and loaded at runtime using MEF (Microsoft Extensib
 
 The first type of plugin is the widely used file-based one. It's a plugin that loads a given file and interprets it into a more general and/or readable structure for either the UI or other programs.
 
-Coding a basic file plugin for Kuriimu2 is just combining different interfaces depending on its needs.<br>
-----> Do your edits here Icy <-----
+Coding a basic file plugin for Kuriimu2 is just combining different interfaces depending on its needs.
 
----> And erase this block if not needed <---
+The general implementation order for plugin interfaces goes as follows:
+* Type (`top level`): `ITextAdapter`, `IImageAdapter`, `IArchiveAdapter`, `etc...`
+* File Capability: `IIdentifyFiles`, `ICreateFiles`, `ILoadFiles`, ISaveFiles`
+* Type Functionality: `IAddEntries`, `IImportImages`, `IAddFiles`, `etc...`
+
+This is for style, readability and consistency between plugins.
+
+You should normally only implement a single `top level` interface per plugin definition. This helps keep the plugins purpose specific without bloating `Identify()` and `Load()` with tons of type checking when two separate plugins would be much cleaner.
+
+You should include interfaces which your plugin can properly support. An example of incorrect usage would be to implement `IIdentifyFiles` but then have the `Identify()` function do a poor job where it returns false-positives very often for files that the plugin doesn't actually deal with.
+
+OPF: Maybe the next two paragraphs can simply be a link to the full interface details page?
+
 Optionally one can inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to enable save capability and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable pre-load identification of a file.
 
 If a file is not identifiable (since it doesn't inherit from IIdentifyFiles), this plugin will be marked as blind. It will later be listed in the event arguments of <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kore#ident-failed">IdentificationFailed</a>.
 
-To make use of Kuriimu2s UIs you should also inherit from one of the file type interfaces (text, image, archive, etc.)
+To make use of Kuriimu2's UI you need to implement one of the `top level` interfaces. This also requires that you export the interface type via the MEF Export attribute from the System.CompositionModel assembly. Plugins that don't export the interface will be ignored by Kore since all plugins are loaded via MEF imports.
 
-To expose the used interface types to Kore and therefore Kuriimu2s UIs, one has to "Export" them with the Export attribute given by System.CompositionModel. If one doesn't do that, but the class itself inherits from the interface, it will still be ignored by Kore.
-
-Information about PluginExtensionInfo and PluginInfo can be found <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#attributes">here</a>.
+Information about `PluginInfo` and `PluginExtensionInfo` can be found <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#attributes">here</a>.
 
 Example:
 ```cs
 using System.CompositionModel;
 
-[Export(typeof(IIdentifyFiles))]    //exporting IIdentifyFiles, so Kore recognizes this plugin as identifiable
-[Export(typeof(ILoadFiles))]        //exporting ILoadFiles, so Kore recognizes this plugin as loadable
-//without exporting IImageAdapter, Kore won't know that this plugin is actually an image plugin
-  //and therefore Kuriimu2 won't be able to read its images and doesn't load them into the UI
-[PluginExtensionInfo("*.ext")]
-[PluginInfo("11111-1111-111", "PluginName", "ShortName", "Author", "Website", "Description")]
-public class Plugin : IIdentifyFiles, ILoadFiles, IImageAdapter
+[Export(typeof(IIdentifyFiles))] // Export IIdentifyFiles so Kore allows auto-selection of this plugin.
+[Export(typeof(ILoadFiles))]     // Export ILoadFiles so Kore allows this plugin to receive loaded files.
+// Without exporting IImageAdapter, Kore won't know that this plugin is actually an image plugin
+// and thus the Kuriimu2 UI won't load the plugin at all.
+[PluginInfo("GUID", "Name", "ShortName", "Author", "Website", "Description")]
+[PluginExtensionInfo("*.ext")]   // Defines the extension(s) that this plugin looks for by default.
+public class Plugin : IImageAdapter, IIdentifyFiles, ILoadFiles
 {
     public IList<BitmapInfo> BitmapInfos { get; }
 
-    public void Dispose()
-    {
-        //every interface from Kontract inherits from IDisposable and therefore each plugin instance is disposable
-    }
-
     public bool Identify(string filename)
     {
-        //here the file gets read, to identify it and to check if this plugin can handle it
-        //not inheriting from IIdentifyFiles marks this plugin as blind
+        // Here the file gets read, to identify it and to check if this plugin can handle it.
+        // Not inheriting from IIdentifyFiles makes Kore treat this plugin as a [[Blind Plugin]].
     }
 
     public void Load(string filename)
     {
-        //here the file gets read and loaded into whatever type interface a dev chose
-        //Or they do their own thing with own interfaces this plugin inherits from
+        // Here the file gets read and loaded to provide the necessay data to the output of the interface.
+        // In this case Load should populate the BitmapInfos list.
+    }
+
+    public void Dispose()
+    {
+        // Every interface from Kontract inherits from IDisposable and therefore each plugin instance is disposable.
     }
 }
 ```
