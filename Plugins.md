@@ -9,7 +9,7 @@
 
 Kuriimu2 utilizes DLLs as plugins to extend its file format support.
 
-Those DLLs are written in C# and loaded on runtime using the MEF, Microsoft Extensibility Framework. MEF reduces the code which is required to load dlls at runtime, making it plainly simple to load them. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel namespace.
+Those DLLs are written in C# and loaded on runtime using MEF (Microsoft Extensibility Framework). MEF reduces the code required to load dlls at runtime, making it much easier to load them. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel assembly.
 
 <a name="howto" />
 
