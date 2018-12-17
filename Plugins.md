@@ -1,0 +1,60 @@
+## Plugins
+
+1. <a href="#description">Description</a>
+1. <a href="#how-to">HowTo Plugin</a>
+
+<a name="description" />
+
+## Description
+
+Kuriimu2 utilizes DLLs as plugins to extend its file format support.
+
+Those DLLs are written in C# and loaded on runtime using the MEF, Microsoft Extensibility Framework. MEF reduces the code which is required to load dlls at runtime, making it plainly simple to load them. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel namespace.
+
+<a name="howto" />
+
+## HowTo Plugin
+
+Coding a basic plugin for Kuriimu2 is just combining different interfaces depending on its needs. A plugin should at least inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> to enable the plugin to load a iven file.
+Optionally you can add <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a> to add a save possibility again and <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> to enable your plugin to identify a given file, if it is even able to handle the file.
+
+If a file is not identifiable (since it doesn't inherit from IIdentifyFiles), this plugin will be marked as blind. It will later be listed in the event arguments of <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kore#ident-failed">IdentificationFailed</a>.
+
+To make use of Kuriimu2s UIs you should also inherit from one of the file type interfaces (text, image, archive, etc.)
+
+To expose the used interface types to MEF and therefore Kuriimu2, one has to "Export" them with the Export attribute given by System.CompositionModel. If one doesn't do that, but the class itself inherits from the interface, it will still be ignored by MEF.
+
+Information about PluginExtensionInfo and PluginInfo can be found <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#attributes">here</a>.
+
+Example:
+```cs
+using System.CompositionModel;
+
+[Export(typeof(IIdentifyFiles))]    //exporting IIdentifyFiles, so MEF recognizes this plugin as identifiable
+[Export(typeof(ILoadFiles))]        //exporting ILoadFiles, so MEF recognizes this plugin as loadable
+//without exporting IImageAdapter, MEF won't know that this plugin is actually an image plugin
+  //and therefore Kuriimu2 won't be able to read its images and doesn't load them into the UI
+[PluginExtensionInfo("*.ext")]
+[PluginInfo("11111-1111-111", "PluginName", "ShortName", "Author", "Website", "Description")]
+public class Plugin : IIdentifyFiles, ILoadFiles, IImageAdapter
+{
+    public IList<BitmapInfo> BitmapInfos { get; }
+
+    public void Dispose()
+    {
+        //every interface from Kontract inherits from IDisposable and therefore each plugin instance is disposable
+    }
+
+    public bool Identify(string filename)
+    {
+        //here the file gets read, to identify it and to check if this plugin can handle it
+        //not inheriting from IIdentifyFiles marks this plugin as blind
+    }
+
+    public void Load(string filename)
+    {
+        //here the file gets read and loaded into whatever type interface a dev chose
+        //Or they do their own thing with own interfaces this plugin inherits from
+    }
+}
+```
