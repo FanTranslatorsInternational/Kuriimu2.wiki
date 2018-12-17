@@ -28,7 +28,7 @@ This is for style, readability and consistency between plugins.
 
 You should normally only implement a single `top level` interface per plugin definition. This helps keep the plugins purpose specific without bloating `Identify()` and `Load()` with tons of type checking when two separate plugins would be much cleaner.
 
-You should include interfaces which your plugin can properly support. An example of incorrect usage would be to implement `IIdentifyFiles` but then have the `Identify()` function do a poor job where it returns false-positives very often for files that the plugin doesn't actually deal with.
+You should only include the interfaces that your plugin can properly support. An example of incorrect usage would be to implement `IIdentifyFiles` but then have the `Identify()` function do a poor job where it returns false-positives very often for files that the plugin doesn't actually deal with.
 
 OPF: Maybe the next two paragraphs can simply be a link to the full interface details page?
 
