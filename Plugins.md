@@ -60,7 +60,7 @@ public class Plugin : IImageAdapter, IIdentifyFiles, ILoadFiles
 
     public void Load(string filename)
     {
-        // Here the file gets read and loaded to provide the necessay data to the output of the interface.
+        // Here the file gets read and loaded to provide the necessary data to the output of the interface.
         // In this case Load should populate the BitmapInfos list.
     }
 
