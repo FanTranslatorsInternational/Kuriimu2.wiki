@@ -1,7 +1,19 @@
 ## Home
+1. <a href="#order">Order to read</a>
 1. <a href="#motivation">Motivation</a>
 1. <a href="#project-description">Project Description</a>
 1. <a href="#dependency-map">Dependecy Map</a>
+
+<a name="order" />
+
+## Order to read
+
+This wiki is best understood if you read the pages in the following order:<br>
+[[Kontract]]<br>
+[[Kore]]<br>
+[[Komponent]]
+
+Then you can read all other pages without problems or too much unknown cross references.
 
 <a name="motivation" />
 
