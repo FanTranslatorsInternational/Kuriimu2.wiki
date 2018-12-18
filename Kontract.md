@@ -82,6 +82,14 @@ It also implements a method ``SaveEntries()`` which writes everything back to th
 
 This interface implements a method ``GeneratePreview(TextEntry entry)`` which should generate an image preview out of the given TextEntry.
 
+<a name="future" />
+
+### Future
+
+There are many more type interfaces planned, but not yet implemented or thoroughly developed. Planned are IArchiveAdapter, ILayoutAdapter and IFontAdapter.
+
+While IFontAdapter was the first type interface developed for Kuriimu2s proof-of-concept, it's still considered incomplete and will be documented at a later point. You might want to trial-and-error with it, if you still want to work with it.
+
 <a name="file" />
 
 ## File Capability
