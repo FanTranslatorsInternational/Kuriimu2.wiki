@@ -105,3 +105,24 @@ Those interfaces ensure basic file functionality for the plugin. It isn't specif
 
 ### IIdentifyFiles
 
+This interface implements a method ``Identify(string filename)``. It returns a boolean, indicating if the plugin can handle the given file or not.
+
+If a plugin doesn't inherit from this interface, [[Kore]] will handle it as a blind plugin.
+
+<a name="load-files" />
+
+### ILoadFiles
+
+This interface implements a method ``Load(string filename)``. This method should open and interpret the given file.
+
+<a name="save-files" />
+
+### ISaveFiles
+
+This interface implements a method ``Save(string filename, int versionIndex = 0)``. This method is meant to save the interpreted data back into the file format. The versionIndex is meant to differentiate between versions of a file format, but is currently unused by Kore.
+
+<a name="create-files" />
+
+### ICreateFiles
+
+This interface implements a method ``Create()``. This method is meant to create the format from scratch, without loading a file beforehand.
