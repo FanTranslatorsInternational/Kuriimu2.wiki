@@ -1,6 +1,7 @@
 ## Kontract
 
 1. <a href="#description">Description</a>
+1. <a href="#type">Type Interfaces</a>
 1. <a href="#file">File Capability</a>
 
 <a name="description" />
@@ -8,6 +9,78 @@
 ## Description
 
 Kontract contains all interfaces that can be inherited by plugins to ensure proper communication between them and [[Kore]]. It ensures file operations and format type specific interactions.
+
+<a name="type" />
+
+## Type Interfaces
+
+1. <a href="#type-text">ITextAdapter</a>
+1. <a href="#type-image">IImageAdapter</a>
+1. <a href="#type-game">IGameAdapter</a>
+1. <a href="#future">Future</a>
+
+<a name="type-text" />
+
+### ITextAdapter
+
+This interface implements an IEnumerable<TextEntry> in the plugin, which should hold all text from a text format.
+
+Additionally this interface implements the following:
+* NameFilter; a regular expression that the TextEntry name must match with
+* NameMaxLength; the maximum length of TextEntry names
+* LineEndings; the line ending the format uses to begin a new line
+
+#### TextEntry
+
+TextEntry is a class that is used in all text format interfaces. It inherits from INotifyPropertyChanged and declares an own even ``Edited``.
+
+It implements the following properties:
+* Name; Virtual; A name or title for the text entry
+* OriginalText; Virtual; The original text of the entry, that shouldn't change even after editing
+* EditedText; Virtual; The edited text, which can get changed over time
+* Notes; Virtual; It's possible to add notes per entry for translation purposes
+* MaxLength; Virtual; The max length of OriginalText and EditedText
+* CanEdit; Virtual; Determines whether the text can be edited
+
+Every property beside MaxLength and CanEdit toggle both events.
+
+<a name="type-image" />
+
+### IImageAdapter
+
+This interface implements an IList<BitmapInfo> in the plugin, which should hold every image of the image format.
+
+#### BitmapInfo
+
+BitmapInfo holds information to one image in an image format.
+
+It contains the following properties:
+* Bitmaps; A List<Bitmap>, which holds the main image and all its mipmaps
+* MipMapCount; Virtual; Counts the mip maps of this image
+* Name; The name for this image
+* Size; The dimensions of the main image
+
+<a name="type-game" />
+
+### IGameAdapter
+
+This interface is an addition to text plugins and currently the only non file-based plugin type in Kuriimu2. Those game plugins are meant to create image previews of TextEntry's. They are also meant to handle control codes of the text and change the preview accordingly.
+
+This plugin type is more user- and UI-oriented and therefore less attractive to independant developers. For a programmer of a dedicated translation team though, it will be a helpful addition for their translators to see their work as ingame previews.
+
+The interface implements the following properties:
+* ID; A unique Id for the plugin
+* Name; A name for the plugin; This information can be shown on UIs to select them for example
+* IconPath; An icon for the plugin; Can be shown on UI for better visualization
+* FileName; Name of the file that is opened by the text plugin the Entries come from
+* Entries; The TextEntry's that were loaded into the game plugin
+
+The interface implements a method ``Loadentries(IEnumerable<TextEntry> entries)`` which should set ``Entries`` and might do stuff like control code interpreting.<br>
+It also implements a method ``SaveEntries()`` which writes everything back to their respective TextEntry's and returns an IEnumerable<TextEntry>.
+
+#### IGeneratePreview
+
+This interface implements a method ``GeneratePreview(TextEntry entry)`` which should generate an image preview out of the given TextEntry.
 
 <a name="file" />
 
