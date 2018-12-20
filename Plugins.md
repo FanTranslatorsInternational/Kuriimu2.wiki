@@ -1,7 +1,8 @@
 ## Plugins
 
 1. <a href="#description">Description</a>
-1. <a href="#how-to-file">HowTo File Plugin</a>
+1. <a href="#how-to-plugin">How-To: Set Plugin Development</a>
+1. <a href="#how-to-file">How-To: File Plugin</a>
 
 <a name="description" />
 
@@ -11,9 +12,20 @@ Kuriimu2 utilizes DLLs as plugins to extend its file format support.
 
 Those DLLs are written in C# and loaded at runtime using MEF (Microsoft Extensibility Framework). MEF reduces the code required to load dlls at runtime, making it much easier to load them. Additionally it allows loading metadata for a plugin, instead of initializing it, which makes it faster to get metadata and more memory efficient. To make use of MEFs capabilities in code, one must first reference the System.CompositionModel assembly.
 
+<a name="how-to-plugin" />
+
+## How-To: Setup Plugin Development
+
+To prepare a plugin project in Visual Studio Community 2017, first you must set up a custom nuget package source.
+1. Go to `Tools > NuGet Package Manager > Package Manager Settings > Package Sources`.
+1. Add a new package source called "Kuriimu2".
+1. Set the source directory to "[Kuriimu2RepoDir]\nuget".
+
+Then when creating your plugin, simply install the needed nugets. You will always need at least `Kuriimu2.Kontract` and then most likely `Kuriimu2.Komponent` if you're going to be dealing with files.
+
 <a name="how-to-file" />
 
-## HowTo File Plugin
+## How-To: File Plugin
 
 The first type of plugin is the widely used file-based one. It's a plugin that loads a given file and interprets it into a more general and/or readable structure for either the UI or other programs.
 
