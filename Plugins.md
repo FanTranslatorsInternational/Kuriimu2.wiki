@@ -1,7 +1,7 @@
 ## Plugins
 
 1. <a href="#description">Description</a>
-1. <a href="#how-to-plugin">How-To: Set Plugin Development</a>
+1. <a href="#how-to-plugin">How-To: Setup Plugin Development</a>
 1. <a href="#how-to-file">How-To: File Plugin</a>
 
 <a name="description" />
