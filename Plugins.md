@@ -21,6 +21,8 @@ To prepare a plugin project in Visual Studio Community 2017, first you must set 
 1. Add a new package source called "Kuriimu2".
 1. Set the source directory to "[Kuriimu2RepoDir]\nuget".
 
+If you have not yet build the necessary nuget packages, go into "[Kuriimu2RepoDir]\nuget\BuildNugets" and run the included *nugetPack.Debug.linq* in LinqPad v5.
+
 Then when creating your plugin, simply install the needed nugets. You will always need at least `Kuriimu2.Kontract` and then most likely `Kuriimu2.Komponent` if you're going to be dealing with files.
 
 <a name="how-to-file" />
