@@ -69,7 +69,7 @@ The PeekString method allows for peeking a string with a specified offset, lengt
 
 Example for different ReadString and PeekString scenarios based on the following content of a stream <tt>ms</tt>
 
-<tt>54 68 69 73 20 69 73 20 61 20 73 74 72 69 6e 67</tt> "This is a string" in ASCII
+<tt>54 68 69 73 20 69 73 20 61 20 73 74 72 69 6e 67</tt> "This is a string" in UTF8
 
 ```cs
 using (var brx = new BinaryReaderX(ms)) {
@@ -79,7 +79,7 @@ using (var brx = new BinaryReaderX(ms)) {
     str = brx.ReadString(6);         //str now contains "This i"
 
     brx.BaseStream.Position = 0;
-    str = brx.ReadString(16, Encoding.UTF8);    //str now contains "This is a string"
+    str = brx.ReadString(16, Encoding.ASCII);    //str now contains "This is a string"
 
     brx.BaseStream.Position = 0;
     str = brx.ReadString(6, Encoding.Unicode);    //str now contains "桔獩椠", which doesn't make sense, because of the encoding given
@@ -101,7 +101,7 @@ using (var brx = new BinaryReaderX(ms)) {
     str = brx.PeekString(0, 6);         //str now contains " is a "
 
     brx.BaseStream.Position = 0;
-    str = brx.PeekString(0, 16, Encoding.UTF8);    //str now contains "This is a string"
+    str = brx.PeekString(0, 16, Encoding.ASCII);    //str now contains "This is a string"
 
     str = brx.PeekString(0, 6, Encoding.Unicode);    //str now contains "桔獩椠", which doesn't make sense, because of the encoding given
 }
@@ -315,7 +315,7 @@ Example for different string writing scenarios in a stream <tt>ms</tt>
 ```cs
 using (var bwx = new BinaryWriterX(ms)) {
     bwx.Write("This is a string");
-    //now the content of the stream is "11 54 68 69 73 20 69 73 20 61 20 73 74 72 69 6e 67 00"
+    //now the content of the stream is "10 54 68 69 73 20 69 73 20 61 20 73 74 72 69 6e 67"
 
     bwx.BaseStream.Position = 0;     //for convenience, assume the stream to be empty again
     bwx.WriteString("This is a string", Encoding.ASCII, false, false);
