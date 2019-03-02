@@ -468,6 +468,7 @@ Namespace: Komponent.IO
 1. <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a>
 1. <a href="#fixedlength-attr">FixedLength Attribute</a>
 1. <a href="#varlength-attr">VariableLength Attribute</a>
+1. <a href="#alignment-attr">Alignment Attribute</a>
 
 <a name="description-attr" />
 
@@ -600,6 +601,41 @@ public class Example
     [VariableLength("var1", Offset = 2, StringEncoding = StringEncoding.Unicode)]
     public string var4;    //reads/writes as many bytes as defined by field "var1"; in this example 5 + 2 bytes
                            //those bytes are then converted to a string with the given encoding
+
+    public Example2 var5;
+
+    // As of commit 3bd8ebbf fields from lower classes are also usable in upper classes
+    [VariableLength("var5.varEx2")]
+    public byte[] var6;    //this byte[] will now be 3 elements long
+}
+
+// As of commit 3bd8ebbf fields from upper classes are also usable in lower classes
+public class Example2
+{
+    [VariableLength("var1")]    //this will take the value of field "var1" in its parent class
+                                //to define the array length
+    public byte[] varEx1;       //this byte[] will now be 5 elements long
+
+    public byte varEx2;    //assume this field contains 3 for this example
+}
+```
+
+<a name="alignment-attr" />
+
+### Alignment
+
+This attribute can only be applied to classes. It's used to fullfil an alignment after the decorated class was completely written/read.
+
+It takes in an integer, which defines the alignment to seek to.
+
+```cs
+[Alignment(16)]    //the class will be read/written as usual, but gets aligned to the given integer
+public class Example
+{
+    public int var1;   //an int takes up 4 bytes,
+    //but for ReadStruct the position gets simply seeked to 16 in this example
+    //while for WriteStruct, the method Write(byte[]) gets used to expand the stream to the desired alignment
+    //the alignment is filled with null bytes
 }
 ```
 
