@@ -4,6 +4,7 @@
 1. <a href="#binaryreaderx">BinaryReaderX</a>
 1. <a href="#binarywriterx">BinaryWriterX</a>
 1. <a href="#attributes">Attributes</a>
+1. <a href="#tools">Tools</a>
 1. <a href="#substream">SubStream</a>
 1. <a href="#kmp-searcher">KMP Searcher</a>
 1. <a href="#extensions">Extensions</a>
@@ -680,6 +681,43 @@ public Dependance1 : IDependance
 public Dependance2 : IDependance
 {
     public int var0;
+}
+```
+
+<a name="tools" />
+
+## Tools
+
+Namespace: Komponent.IO
+
+1. <a href="#measure-type">MeasureType</a>
+
+<a name="measure-type" />
+
+### MeasureType
+
+This is a static method which statically measures any type given. Since it's a measurement based on the type context of a type alone, there are some drawbacks.
+
+MeasureType will not work if any "dynamic" type is used in the model. Those types include for example:
+- object
+- dynamic
+- string
+- IList
+-> and any similar types that need more context than just the type itself to have a set size
+
+MeasureType will also ignore some of our attributes, since they are context dependant, such as:
+- Alignment
+- TypeChoice
+
+It will also throw an exception if it encounters a VariableLengthAttribute while measuring the given model.
+
+Example:
+```cs
+// This model would be 12 bytes long due to one int and one long
+public class Example
+{
+    public int var0;
+    public long var1;
 }
 ```
 
