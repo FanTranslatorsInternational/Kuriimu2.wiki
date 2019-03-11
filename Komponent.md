@@ -202,11 +202,11 @@ using (var brx = new BinaryReaderX(ms, ByteOrder.LittleEndian, BitOrder.MSBFirst
 
 ### Reading generic types
 
-Since file formats contain data in different structures, one can use the method ReadStruct<> to read data directly into a class or struct, defining that structure through fields.
+Since file formats contain data in different structures, one can use the method ReadType<> to read data directly into a class or struct, defining that structure through fields.
 
-ReadStruct<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
+ReadType<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
 
-ReadMultiple<> takes in a count and executes ReadStruct<> multiple times. It returns an IEnumerable of the read generic type.
+ReadMultiple<> takes in a count and executes ReadType<> multiple times. It returns an IEnumerable of the read generic type.
 
 Lengths for strings, arrays and List<> need to be decorated with a <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a>, else their value will be set to null.
 
@@ -226,7 +226,7 @@ public class ExampleClass {
 }
 
 using (var brx = new BinaryReaderX(ms)) {
-    var example = brx.ReadStruct<ExampleClass>();
+    var example = brx.ReadType<ExampleClass>();
     //example.val3 would now contain 0x22222222
 }
 ```
@@ -395,11 +395,11 @@ using (var bwx = new BinaryWriterX(ms, ByteOrder.LittleEndian, BitOrder.LSBFirst
 
 ### Writing generic types
 
-Since file formats contain data in different structures, one can use the method WriteStruct<> to write classes/structs directly to the stream without more code overhead.
+Since file formats contain data in different structures, one can use the method WriteType<> to write classes/structs directly to the stream without more code overhead.
 
-WriteStruct<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
+WriteType<> supports every primitive (signed/unsigned), strings, floating point types (float, double, decimal), enums, strings, arrays, List<>, and classes/structs. Every other type will throw an UnsupportedTypeException.
 
-WriteMultiple<> takes in a count and executes WriteStruct<> multiple times.
+WriteMultiple<> takes in a count and executes WriteType<> multiple times.
 
 Lengths for strings, arrays and List<> need to be decorated with a <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a>, else their value won't be written.
 
@@ -423,7 +423,7 @@ using (var bwx = new BinaryWriterX(ms)) {
         val5 = true
     }
 
-    bwx.WriteStruct(example);
+    bwx.WriteType(example);
     //stream now contains
     //"02 2D 00 59 01 00 00 2B D6 95 3B 00 00 00 00 01"
 }
@@ -469,12 +469,13 @@ Namespace: Komponent.IO
 1. <a href="#fixedlength-attr">FixedLength Attribute</a>
 1. <a href="#varlength-attr">VariableLength Attribute</a>
 1. <a href="#alignment-attr">Alignment Attribute</a>
+1. <a href="#type-choice-attr">TypeChoice Attribute</a>
 
 <a name="description-attr" />
 
 ### Description
 
-All attributes covered here are only used for Read/WriteStruct<> and Read/WriteMultiple<>.<br>
+All attributes covered here are only used for Read/WriteType<> and Read/WriteMultiple<>.<br>
 They are used to define specific properties for the fields to be read/written properly into the FieldType.<br>
 All following attributes only show examples on how the attributes get applied to a class/struct and explain some use cases.
 
@@ -633,9 +634,52 @@ It takes in an integer, which defines the alignment to seek to.
 public class Example
 {
     public int var1;   //an int takes up 4 bytes,
-    //but for ReadStruct the position gets simply seeked to 16 in this example
-    //while for WriteStruct, the method Write(byte[]) gets used to expand the stream to the desired alignment
+    //but for ReadType the position gets simply seeked to 16 in this example
+    //while for WriteType, the method Write(byte[]) gets used to expand the stream to the desired alignment
     //the alignment is filled with null bytes
+}
+```
+
+<a name="type-choice-attr" />
+
+### TypeChoice Attribute
+
+This attribute can only be applied to fields. It's used to determine a specific type, based on an earlier read value in the model, to inject into the fields type.
+
+This attribute will be taken into account for <a href="#read-generic">ReadType</a>. It should be used on objects, dynamics or any other type that can inherit all type choices given through the attributes on the field.<br>
+If any TypeChoice isn't injectable to the fields type, an InvalidOperationException gets thrown.
+
+The attribute takes in 4 constructor parameters in the following order:
+- FieldName: The name of the field on which value the type gets chosen on
+- TypeChoiceComparer: An enum to declare the comparison between the field value and the following constant
+    The enum represents the numeric comparisons equal, smaller, greater, smaller equal and greater equal
+- Constant: The value to compare the field value with
+- Type: The type that should get injected
+
+Example:
+```cs
+public class Example
+{
+    public int flag;
+
+    [TypeChoice("flag", TypeChoiceComparer.Equal, 0x00000001, typeof(int))]
+    [TypeChoice("flag", TypeChoiceComparer.Equal, 0x00000002, typeof(long))]
+    public object dependant;    // this field will be either int (if flag is 1) or long (if flag is 2)
+
+    [TypeChoice("flag", TypeChoiceComparer.Greater, 0x00000001, typeof(Dependance1))]
+    [TypeChoice("flag", TypeChoiceComparer.Smaller, 0x00000002, typeof(Dependance2))]
+    public IDependance dependant;    // this field will either contain Dependance1 (if flag is >1) 
+                                     // or Dependance2 (if flag is <2)
+}
+
+public interface IDependance {}
+public Dependance1 : IDependance
+{
+    public int var0;
+}
+public Dependance2 : IDependance
+{
+    public int var0;
 }
 ```
 
@@ -773,16 +817,16 @@ Namespace: Komponent.IO
 
 ### FieldLengthMismatch Exception
 
-Gets thrown in Read/WriteStruct<> and Read/WriteMultiple<> if the length given through <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a> differentiates from the actual length of the string, array, or List<>
+Gets thrown in Read/WriteType<> and Read/WriteMultiple<> if the length given through <a href="#fixedlength-attr">FixedLength Attribute</a> or <a href="#varlength-attr">VariableLength Attribute</a> differentiates from the actual length of the string, array, or List<>
 
 <a name="unsupported-type" />
 
 ### UnsupportedType Exception
 
-Gets thrown if the given type for Read/WriteBits<> or a FieldType in Read/WriteStruct<> and Read/WriteMultiple<> is not supported.
+Gets thrown if the given type for Read/WriteBits<> or a FieldType in Read/WriteType<> and Read/WriteMultiple<> is not supported.
 
 <a name="invalid-bitfieldinfo" />
 
 ### InvalidBitFieldInfo Exception
 
-Gets thrown in Read/WriteStruct<> and Read/WriteMultiple<> if the BlockSize of a <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a> is neither 1, 2, 4, or 8.
+Gets thrown in Read/WriteType<> and Read/WriteMultiple<> if the BlockSize of a <a href="#bitfieldinfo-attr">BitFieldInfo Attribute</a> is neither 1, 2, 4, or 8.
