@@ -8,11 +8,11 @@
 
 ## Order to read
 
-This wiki is best understood if you read the pages in the following order:<br>
-[[Kontract]]<br>
-[[Plugins]]<br>
-[[Kore]]<br>
-[[Komponent]]
+This wiki is best understood if you read the pages in the following order:
+* [[Plugins]]
+* [[Kontract]]
+* [[Kore]]
+* [[Komponent]]
 
 Then you can read all other pages without problems or too much unknown cross references.
 
