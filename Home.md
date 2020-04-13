@@ -44,10 +44,11 @@ Each developer can write their own plugins for our toolkit through our main inte
 
 The above image shows the current dependency chain of the components in Kuriimu 2.
 
-While [[Kontract]] is the absolute core of everything, containing all main interfaces, [[Kore]] is an encapsulation of loading files, managing information exposition and doing the groundwork for a modular user interface.
+[[Kontract]] provides all main interfaces and APIs to implement format plugins or components for the various libraries.
+[[Kore]] is an encapsulation of managing files, managing information exposition and doing the groundwork for a modular user interface.
 
 A user interface can be any GUI or a command line representation. A developer can decide if they want to use our already prepared user interfaces or developing their own, depending on [[Kontract]] and [[Kore]].
 
 A plugin is a nearly independant chunk of software, which needs to inherit from the main interfaces in [[Kontract]] to be used in the user interfaces. A plugin can also reference other plugins or framework/3rd-party libraries, such as [[Kryptography]], [[Komponent]], etc.
 
-[[Komponent]], [[Kryptography]], [[Kompression]] and [[Kanvas]] are all completely independant libraries by Kuriimu 2. They don't inherit each other or the main interfaces of [[Kontract]]. This way they can be used in every other project as well, completely independant from Kuriimu 2 (in compliance to our license).
+[[Komponent]], [[Kryptography]], [[Kompression]] and [[Kanvas]] are additional libraries, which expose more helpful functions and classes for the certain tasks they were created for.
