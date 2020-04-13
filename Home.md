@@ -40,7 +40,7 @@ Each developer can write their own plugins for our toolkit through our main inte
 
 ## Dependency Map
 
-![Dependency Map](https://i.imgur.com/EOZfsxx.png)
+![Dependency Map](https://i.imgur.com/DQRWSmo.png)
 
 The above image shows the current dependency chain of the components in Kuriimu 2.
 
