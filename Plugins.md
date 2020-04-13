@@ -9,7 +9,7 @@
 
 ## Description
 
-Kuriimu2 utilizes DLLs as plugins to extend its file format support.
+Kuriimu2 utilizes DLLs as plugins to extend its file format support.<br>
 Those DLLs are written in any .NET compatible language, but preferably C#, and loaded at runtime using the System.Reflection namespace.
 
 <a name="how-to-plugin" />
