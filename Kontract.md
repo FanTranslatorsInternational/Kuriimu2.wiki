@@ -10,14 +10,34 @@
 
 Kontract contains all interfaces that can be inherited by plugins to ensure proper communication between them and [[Kore]]. It ensures file operations and format type specific interactions.
 
-<a name="type" />
+<a name="plugin-states" />
 
-## Type Interfaces
+## Plugin states
 
-1. <a href="#type-text">ITextAdapter</a>
-1. <a href="#type-image">IImageAdapter</a>
-1. <a href="#type-game">IGameAdapter</a>
+1. <a href="#type-archive">IArchiveState</a>
+1. <a href="#type-image">IImageState</a>
+1. <a href="#type-text">ITextState</a>
 1. <a href="#future">Future</a>
+
+<a name="type-archive" />
+
+### IArchiveState
+
+This state implements an `IReadOnlyList<ArchiveFileInfo>` property named "Files", which may hold the files loaded from the archive file format.
+
+<a name="archive-file-info" />
+
+#### ArchiveFileInfo
+
+The `ArchiveFileInfo` is a class offering the base logic for a single file in an archive file format.
+
+The class implements the methods `GetFileData` and `SetFileData` to get and set the `FileData` stream and its internal dependencies, such as compression management.<br>
+It also implements a method `SaveFileData` which writes the `FileData` stream to a given stream and its current position.
+
+The class can take in a `Stream` representing the files data and a `UPath` representing the file path/name.<br>
+Additionally to that, it can also take in an `IKompressionConfiguration` and `int` representing the decompressed size of the decompressed data, which allows for a known decompression to be applied to the stream when needed.
+
+More information on `IKompressionConfiguration` and how it is used to implement compression algorithms in general, can be found at [[Kompression]].
 
 <a name="type-text" />
 
