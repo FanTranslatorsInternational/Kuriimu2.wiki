@@ -9,8 +9,7 @@
 
 ## Description
 
-Kuriimu2 utilizes DLLs as plugins to extend its file format support.<br>
-Those DLLs are written in any .NET compatible language, but preferably C#, and loaded at runtime using the System.Reflection namespace.
+Kuriimu 2 utilizes plugins to extend its overall capabilities and are written in any .NET compatible language, preferably C#.<br>
 
 <a name="how-to-plugin" />
 
@@ -29,13 +28,29 @@ Then when creating your plugin, simply install the needed nuget packages. You wi
 
 ## How-To: File Plugin
 
-The first type of plugin is the widely used file-based one. It is a plugin that loads a given file and interprets it into a more general and/or readable structure for either the UI or other programs.
+The first type of plugin is the widely used file-based one. It is a plugin that loads a given file and interprets it into a more general and/or readable structure for either the UI or other software.
 
 A file plugin consists of at least two classes, each of which have their own purpose in our framework.
 
+<a name="framework-handling" />
+
+### Framework Handling
+
+A plugin which implements `IIdentifyFiles` is called an "Identifiable Plugin". Otherwise it is a "Blind Plugin".
+
+In our framework a file will get passed through every identifiable plugin first. The framework will use the first plugin which returned a successful result from the identification to load the file.
+
+Should no identifiable plugin be able to identify the given file, our framework offers the possibility of manual selection of a blind plugin by the user. Every user interface may offer a dialog to choose such a blind plugin in that situation.
+
+If there are no blind plugins or the user cancels the selection, our framework will open the file in a generic hex plugin, built into it. This plugin simply allows access to the file as a `Stream` and has no further capabilities.
+
+Our framework currently has no hot-plug capability. This means that every plugin is loaded into the runtime when a plugin manager is created. Each user interface has one plugin manager, which is created at the start up of the user interface.
+
+<a name="plugin-class" />
+
 ### Plugin Class
 
-The plugin class is the main entry point into a file plugin. It exposes meta data to the file format it supports, allows for a deterministic identification of a given file, and creates the plugin state.
+The plugin class is the main entry point into a file plugin. It exposes meta data to the file format it supports, allows for a deterministic identification of a given file, and creates the <a href="#plugin-states">plugin state</a>.
 
 To represent a file format, the plugin class has to inherit from `IFilePlugin`.<br>
 To allow deterministic identification of a file, the plugin class has to additionally inherit from `IIdentifyFiles`.
@@ -50,9 +65,9 @@ public class ExamplePlugin : IFilePlugin, IIdentifyFiles
     public string[] FileExtensions => new[] { "*.ext" };
 
     // Additional plugin meta data
-    public PluginMetadata Metadata => new PluginMetadata("Formatname", "Pluginauthor", "Short description");
+    public PluginMetadata Metadata => new PluginMetadata("Format name", "Plugin author", "Short description");
 
-    // Allows an in-depth identification of one or more files of the parent file system to identify
+    // Allows an identification of one or more files of the parent file system to identify
     // if the given file is the supported file format.
     public async Task<bool> IdentifyAsync(IFileSystem fileSystem, UPath filePath,
         ITemporaryStreamProvider temporaryStreamProvider)
@@ -60,7 +75,7 @@ public class ExamplePlugin : IFilePlugin, IIdentifyFiles
         var fileStream = await fileSystem.OpenFileAsync(filePath);
         using var br = new BinaryReaderX(fileStream);
 
-        return br.ReadString(5) == "magic";
+        return br.ReadString(4) == "MGCK";
     }
 
     // Creates the plugin state, which implements all the format specific actions and properties
@@ -79,18 +94,22 @@ The method `IdentifyAsync` allows for an asynchronous identification of the file
 It retrieves the parent file system (either the folder from the disk or another archive plugin's contents) and the file path into this file system to the requested file. This allows for a file format consisting of multiple files to also be identifiable from within other archives.<br>
 Additionally an `ITemporaryStreamProvider` is retrieved to open temporary files. This allows for storing data on the disk instead in memory. After a temporary file is closed it will get deleted from the disk again automatically.
 
+<a name="file-plugin" />
+
 #### IFilePlugin
 
 This interface implements all the necessary metadata properties, as well as the `CreateState` method.<br>
-This method retrieves an `IPluginManager` which is capable of opening and saving files either by our automatic identification or by a given Guid. This allows a plugin to utilize already existing ones to be incorporated into the loading or saving process.
+This method retrieves an `IPluginManager` which is capable of opening and saving files either by our automatic identification or by a given PluginId. This allows a plugin to utilize already existing ones to be incorporated into the loading or saving process.
+
+<a name="state-class" />
 
 ### State class
 
-The state class executes the main actions and provides the type-specific data for a file format.
+The state class executes the main actions and provides the format-specific data for a file format.
 
 A state class may at least implement any given `IPluginState`, like `IArchiveState`, and `ILoadFiles`.
-Optionally it can implement `ISaveFiles` to add the possibility of saving changes to the formats contents.
-Optionally it can also implement any type-specific interface to add more functionality to a certain type of state.
+Optionally it can implement `ISaveFiles` to add the possibility of saving changes to the files contents.
+Optionally it can also implement any state-specific interface to add more functionality.
 
 ```cs
 public class ExampleArchiveState : IArchiveState, ILoadFiles, ISaveFiles
@@ -120,21 +139,23 @@ public class ExampleArchiveState : IArchiveState, ILoadFiles, ISaveFiles
 }
 ```
 
+<a name="plugin-states" />
+
 #### Plugin states
 
 A plugin state implements properties of a certain type of file format.<br>
-Additionally to a plugin state, there are also state-specific interfaces, which allow type-specific actions to be implemented on an opt-in basis.
+Additionally to a plugin state, there are also state-specific interfaces, which allow format-specific actions to be implemented on an opt-in basis.
 See <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#plugin-states">Plugin States</a> for more detailed information on plugin states and state-specific interfaces.
 
 #### ILoadFiles
 
-This interface implements an asynchronous method `Load` to have the plugin set the type-specific properties.<br>
+This interface implements an asynchronous method `Load` to have the plugin set the state-specific properties.<br>
 Like `IdentifyAsync`, this method retrieves the parent file system, the path to the file to load, and an `ITemporaryStreamProvider` for the same purpose explained at <a href="#identify-file">IIdentifyFiles</a>.<br>
 Additionally it retrieves an `IProgressContext`, which may communicate progress of the loading process to the user interface.
 
 #### ISaveFiles
 
-This interface implements an asynchronous method `Save` to have the plugin save the contents of the type-specific properties back to a file.<br>
+This interface implements an asynchronous method `Save` to have the plugin save the contents of the state-specific properties back to a file.<br>
 This method retrieves the file system and file path to save the file at. Additional files may be created in the same file system.<br>
 Additionally it retrieves an `IProgressContext`, which may communicate progress of the saving process to the user interface.
 
@@ -150,14 +171,12 @@ Additionally it retrieves an `IProgressContext`, which may communicate progress 
 
 ### Implementation Order
 
-Implementing a basic file plugin for Kuriimu2 is just combining different interfaces depending on its needs.
+Implementing a basic file plugin for Kuriimu 2 is just combining different interfaces depending on its needs.
 
-The general implementation order for plugin interfaces goes as follows:
+For style, readability, and consistency between plugins, the following implementation order of interfaces is recommended:
 * Plugin State: `IArchiveState`, `IImageState`, etc.
 * File Capability: `ILoadFiles`, `ISaveFiles`, etc.
 * Type Functionality: `IAddEntries`, `IImportImages`, `IAddFiles`, etc.
-
-This is for style, readability, and consistency between plugins.
 
 You should normally only implement a single `IPluginState` per plugin definition. This helps keep the plugins purpose specific without bloating `Load` and `Save` with tons of type checking when two separate plugins would be much cleaner.
 
