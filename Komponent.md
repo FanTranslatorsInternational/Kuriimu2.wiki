@@ -489,7 +489,7 @@ This attribute can be applied to classes, structs and fields. It is used to dete
 Without the attribute the current ByteOrder of the BinaryReader/WriterX is used.
 
 ```cs
-[Endianess()]
+[Endianess]
 public class Example
 {
     public int var1;    //this value will be read as LittleEndian
@@ -604,29 +604,17 @@ public class Example
     public string var4;    //reads/writes as many bytes as defined by field "var1"; in this example 5 + 2 bytes
                            //those bytes are then converted to a string with the given encoding
 
-    public Example2 var5;
-
     // As of commit 3bd8ebbf fields from lower classes are also usable in upper classes
     [VariableLength("var5.varEx2")]
     public byte[] var6;    //this byte[] will now be 3 elements long
-}
-
-// As of commit 3bd8ebbf fields from upper classes are also usable in lower classes
-public class Example2
-{
-    [VariableLength("var1")]    //this will take the value of field "var1" in its parent class
-                                //to define the array length
-    public byte[] varEx1;       //this byte[] will now be 5 elements long
-
-    public byte varEx2;    //assume this field contains 3 for this example
 }
 ```
 
 <a name="alignment-attr" />
 
-### Alignment
+### Alignment Attribute
 
-This attribute can only be applied to classes. It's used to fullfil an alignment after the decorated class was completely written/read.
+This attribute can only be applied to classes. It's used to fulfil an alignment after the decorated class was completely written/read.
 
 It takes in an integer, which defines the alignment to seek to.
 
