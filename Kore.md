@@ -15,258 +15,207 @@ Namespace: Kore
 
 ## Terminology
 
-Adapter/Plugin: Those are synonymous and refer to the same instance of an object that manages a specific file type.
-
 <a name="description" />
 
 ## Description
 
-Kore is a main library for a user interface to manage files and file relevant actions. This way a UI doesn't need to manage loading plugins, file formats and any action not specific to the UI itself.
+Kore is the main library for a user interface (UI) to manage files and file relevant actions. This way a UI doesn't need to manage loading plugins, file formats and any action not specific to the UI itself.
 
-This library is dependant on Kontract.
+This library is dependant on [[Kontract]].
 
-<a name="constructors" />
+<a name="plugin-manager" />
 
-## Constructors
+## PluginManager
 
-There are 2 constructors for Kore. One that just creates an instance of Kore and one that also takes in another plugin directory. By default the plugin directoy is "plugins" in the same folder as the executable.
+The PluginManager is the core component of Kore and any UI. It loads the plugins and uses them to load and save files passed to it in various ways.
+
+<a name="constructor" />
+
+### Constructors
+
+There is one constructor for the PluginManager. It takes in an <a href="#progress-output">IProgressOutput</a> and a list of plugin directories relative to the applications location.
 
 ```cs
-var kore = new Kore("otherPluginFolder");    //now all plugins get read from the folder "otherPluginFolder"
+var progressOutput = new ConcurrentProgress(new NullProgressOutput());
+var pluginManager = new PluginManager(progressOutput, "plugins");
 ```
 
-<a name="properties" />
+<a name="load-files" />
 
-## Properties
+### Load Files
 
-1. <a href="#open-files-prop">OpenFiles</a>
-1. <a href="#file-filters-prop">FileFilters</a>
+The plugin manager can load files from various sources. Be it from a hard drive, another archive plugin, or any other sort of <a href="#file-system">IFileSystem</a>.
 
-<a name="open-files-prop" />
+The method will first try to automatically identify the plugin to use for the given file. It takes all plugins that implement <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Plugins#identify-file">IIdentifyFiles</a> and call there ``IdentifyAsync`` method. The first plugin to return `` true`` will be used.
 
-### OpenFiles
+If no plugin can identify the file, the method takes all plugins not implementing <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Plugins#identify-file">IIdentifyFiles</a> and prepare a <a href="#manual-selection">manual selection</a> for the user to choose from.
 
-This returns a list of <a href="#korefileinfo">KoreFileInfos</a> that were opened using <a href="#load-file">LoadFile</a>.
+It will return a LoadResult, so it can first be checked if the load process was successful. If it was not successful it will contain a human readable message and potentially the exception that was thrown.
 
-If no file was loaded yet, an empty List is returned.
+If it was successful, a fully loaded <a href="#state-info">IStateInfo</a> is returned as well.
 
-<a name="file-filters-prop" />
-
-### FileFilters
-
-This returns an already concatted string of all file extensions found in the loaded plugins. It's mainly meant to be used in OpenFileDialogs to populate its filter property.<br>
-The returned string can be directly used in the extension filter of OpenFileDialog.
-
-It contains an entry "All Supported Files" to select all files with the extension a plugin is written for.<br>
-And the well-known "All Files" entry that just selects every file with *.*
-
-The syntax of the returned string looks like this, if 2 plugins with ext1 and ext2 were found:
-```
-All Supported Files (*.ext1;*.ext2)|*.ext1;*.ext2|Plugin 1 (*.ext1)|*.ext1|Plugin 2 (*.ext2)|*.ext2|All Files (*.*)|*.*
-```
-
-<a name="methods" />
-
-## Methods
-
-1. <a href="#load-file">LoadFile</a>
-1. <a href="#save-file">SaveFile</a>
-1. <a href="#close-file">CloseFile</a>
-1. <a href="#filter-by-type">FileFiltersByType</a>
-1. <a href="#ext-by-type">FileExtensionsByType</a>
-1. <a href="#dispose">Dispose</a>
-
-<a name="load-file" />
-
-### LoadFile
-
-This method takes in a file name, to load the file with a specific plugin. It returns an initialized <a href="#korefileinfo">KoreFileInfo</a> or null, if no plugin could open the file.
-
-It can also optionally take in a boolean to tell Kore that it should track the file. By default it's true and will be used in the future by a feature not finished yet.
-
-For a plugin to load a file, it needs to inherit at least from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a>.
-
-Notice that there is an event <a href="#ident-failed">IdentificationFailed</a> which gets executed, if no plugin could distinctly identify the given file. That means if all plugins that inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> returned false, the event is executed.
-
-<a name="save-file" />
-
-### SaveFile
-
-This method takes in a <a href="#korefileinfo">KoreFileInfo</a> and optionally a filename to save the file to. If saved successfully, the KoreFileInfo gets updated accordingly.
-
-For a plugin to save a file, it needs to inherit at least from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#save-files">ISaveFiles</a>.
-
-<a name="close-file" />
-
-### CloseFile
-
-This method takes in a <a href="#korefileinfo">KoreFileInfo</a>. It returns a boolean, indicating if closing the file was successful.
-
-The Adapter of KoreFileInfo will get disposed and the KoreFileInfo itself removed from <a href="#open-files-prop">OpenFiles</a>.
-
-For a plugin to close a file, it needs to inherit at least from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#close-files">ICloseFiles</a>.
-
-<a name="filter-by-type" />
-
-### FileFiltersByType
-
-This method will return a partly <a href="#file-filters-prop">FileFilters</a>, depending on the given interface type.<br>
-It has to be an interface type from [[Kontract]].
-
-Optionally it can take in a name for the "All Supported Formats"-filter, and a boolean to determine if the "All Files"-filter should be included.
-
-This method returns a concatted string with the same syntax as in <a href="#file-filters-prop">FileFilters</a>.
-
-Example:
+Load a file from a given path to your hard drive:
 ```cs
-var kore = new Kore.Kore();
-var loadfilters = kore.FileFiltersByType<ILoadFiles>();
-//this will return a concatted string only containing the filters for plugins that are able to load files
+var loadResult = await pluginManager.LoadFile("path_to_a_file");
+if(!loadResult.IsSuccessful)
+    ; // Print error message from loadResult.Message or loadResult.Exception
+
+var loadedStateInfo = loadResult.LoadedState;
 ```
 
-<a name="ext-by-type" />
-
-### FileExtensionsByType
-
-This method returns an IEnumerable<string> containing all extensions in the format ".ext", depending on the given interface type.<br>
-It has to be an interface type from [[Kontract]].
-
-Example:
+Load a file from a loaded archive plugin:
 ```cs
-var kore = new Kore.Kore();
-var loadfilters = kore.FileExtensionsByType<ILoadFiles>();
-//this will return an IEnumerable<string> only containing the extensions for plugins that are able to load files
+IStateInfo loadedArchive;
+ArchiveFileInfo fileFromLoadedArchive;
+
+[...]
+
+var loadResult = await pluginManager.LoadFile(loadedArchive, fileFromLoadedArchive);
+if(!loadResult.IsSuccessful)
+    ; // Print error message from loadResult.Message or loadResult.Exception
+
+var loadedStateInfo = loadResult.LoadedState;
 ```
 
-<a name="dispose" />
-
-### Dispose
-
-Since Kore inherits from IDisposable, it can be disposed either by calling Dispose manually or by being used in a using directive.
-
-All files tracked by Kore with <a href="#open-files-prop">OpenFiles</a> get closed with <a href="#close-file">CloseFile</a>.
-
-<a name="events" />
-
-## Events
-
-1. <a href="#ident-failed">IdentificationFailed</a>
-
-<a name="ident-failed" />
-
-### IdentificationFailed
-
-This event is toggled when <a href="#load-file">LoadFile</a> couldn't distinctly identify a given file with the loaded adapters.
-
-A UI can use this event to retrieve a list of adapters that don't inherit from <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#ident-files">IIdentifyFiles</a> and for example give the user the possibility to choose one of those "blind" adapters on their own behalf.
-
-When toggled, the UI retrieves an object ``IdentificationFailedEventArgs``, which contains a List<<a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a>> representing said blind adapters and a property ``SelectedAdapter`` from type <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> that ultimately contains the selected adapter by the user.
-
-Example:
+Load a file from any given <a href="#file-system">IFileSystem</a>:
 ```cs
-static void Main(string[] args)
-{
-    var kore = new Kore.Kore();
-    kore.IdentificationFailed += 
+IFileSystem fileSystem;
 
-    var kfi = kore.LoadFile("test_file.bin");
-}
+[...]
 
-static void On_IdentificationFailed(object sender, IdentificationFailedEventArgs args)
-{
-    var blinds = args.BlindAdapters;
+var loadResult = await pluginManager.LoadFile(fileSystem, "path_into_file_system");
+if(!loadResult.IsSuccessful)
+    ; // Print error message from loadResult.Message or loadResult.Exception
 
-    //do something with those blind adapters
-
-    args.SelectedAdapter = blinds.ElementAt(0);    //or anything else to set an adapter inheriting from ILoadFiles here
-}
+var loadedStateInfo = loadResult.LoadedState;
 ```
 
-<a name="korefileinfo" />
+<a name="manual-selection" />
 
-## KoreFileInfo
+### Manual Selection
 
-1. <a href="#korefileinfo-desc">Description</a>
-1. <a href="#korefileinfo-prop">Properties</a>
+The plugin manager has the possibility of passing the plugin selection to the user if no plugin could definitely identify the given file. This selection can be disabled by setting ``AllowManualSelection`` to ``false``.
 
-<a name="korefileinfo-desc" />
+To make use of the manual selection you have to add a method to the event ``OnManualSelection``. This event passes an ``IReadOnlyList<IFilePlugin>``, which contains plugins that do not implement <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Plugins#identify-file">IIdentifyFiles</a>. The chosen ``IFilePlugin`` may be set into the ``Result`` property of the event arguments.
 
-### Description
+<a name="save-files" />
 
-This class holds information about one file opened by Kore. It inherits from the System.ComponentModel.INotifyPropertyChanged, which describes an event to notify if a property was changed.
+### Save Files
 
-<a name="korefileinfo-prop" />
+The plugin manager can save changes to already loaded files. The changes get saved either to the original location the file was opened from, or to a newly given location.
 
-### Properties
+It only saves a loaded state if it has changes to save. If the loaded state has open states itself (for example, if it is an archive state), those will be saved as well.
 
-1. <a href="#kfi-prop-fileinfo">FileInfo</a>
-1. <a href="#kfi-prop-adapter">Adapter</a>
-1. <a href="#kfi-prop-haschanges">HasChanges</a>
-1. <a href="#kfi-prop-filter">Filter</a>
-1. <a href="#kfi-prop-extension">Extension</a>
-1. <a href="#kfi-prop-displayname">DisplayName</a>
+After a successful save process, the file will automatically be reloaded into the state by using <a href="#load-files">LoadFiles</a>.
 
-<a name="kfi-prop-fileinfo" />
+It will return a SaveResult, so it can first be checked if the save process was successful. If it was not successful it will contain a human readable message and potentially the exception that was thrown.
 
-#### FileInfo
-
-KoreFileInfo contains a plain System.IO.FileInfo without any changes, from the file it's loaded for.
-
-<a name="kfi-prop-adapter" />
-
-#### Adapter
-
-KoreFileInfo contains an adapter with type <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontract#load-files">ILoadFiles</a> which was used to load this file. It can be cast to any other interface from [[Kontract]] to access other functionality specific to text, images, archives, etc.
-
-<a name="kfi-prop-haschanges" />
-
-#### HasChanges
-
-Declares if there are changes made to KoreFileInfo. It has to be set manually and toggles the PropertyChanged event for HasChanges and DisplayName
-
-<a name="kfi-prop-filter" />
-
-#### Filter
-
-Gets the filter from the adapter.
-
-<a name="kfi-prop-extension" />
-
-#### Extension
-
-Gets the extension from the adapter.
-
-<a name="kfi-prop-displayname" />
-
-#### DisplayName
-
-Gets the name of the file and if <a href="#kfi-prop-haschanges">HasChanges</a> is true, it also has a "*" attached.
-
-<a name="how-to-use" />
-
-## How to use
-
+Save a loaded file in its original location:
 ```cs
-static void Main(string[] args)
-{
-    //initialize the Kore object
-    var kore = new Kore.Kore();
+IStateInfo loadedState;
 
-    //load the file testfile.bin
-    var kfi = kore.LoadFile("testfile.bin");
-    if (kfi == null)
-        throw new Exception("File couldn't be loaded");
-
-    //cast the KoreFileInfo adapter to an image adapter to make image specific changes
-    var imageAdapter = kfi.Adapter as IImageAdapter;
-
-    //add a new image to the image list
-    imageAdapter.Bitmaps.Add(new Bitmap());
-
-    //saves the file opened in kfi to new_testfile.bin
-    kore.SaveFile(kfi, "new_testfile.bin");
-
-    //Closes and disposes the opened file again
-    kore.CloseFile(kfi);
-}
+pluginManager.SaveFile(loadedState);
 ```
+
+Save a loaded file in a new location on the hard drive:
+```cs
+IStateInfo loadedState;
+
+pluginManager.SaveFile(loadedState, "new_location");
+```
+
+Save a loaded file into any <a href="#file-system">IFileSystem</a>:
+```cs
+IStateInfo loadedState;
+IFileSystem fileSystem;
+
+pluginManager.SaveFile(loadedState, fileSystem, "path_into_file_system");
+```
+
+<a name="close-files" />
+
+### Close Files
+
+The plugin manager can close already loaded files. This method releases all related ressources and states to this file and the plugin used.
+
+Close a loaded file:
+```cs
+IStateInfo loadedState;
+
+pluginManager.CloseFile(loadedState);
+```
+
+Close all loaded files:
+```cs
+pluginManager.CloseAll();
+```
+
+<a name="state-info" />
+
+## StateInfo
+
+The StateInfo represents one loaded file in the plugin manager. It contains all necessary instances of objects to properly manage and release ressources regarding the file and its plugin used.
+
+A loaded StateInfo can be retrieved by invoking <a href="#load-files">LoadFiles</a> from the plugin manager.
+
+<a name="state-info-file-path" />
+
+### FilePath and AbsoluteDirectory
+
+Both properties give path information about the loaded file.
+
+``FilePath`` is the relative path of the file in the given <a href="#file-system">IFileSystem</a>.
+``AbsoluteDirectory`` is the absolute path of the file. It represents the path of the file through every parent state to the root on the hard drive.
+
+<a name="state-info-plugin-manager" />
+
+### PluginManager
+
+Contains an instance of ``IPluginManager``. It represents the portion of loaded files, which are loaded by the plugin itself and not the UI. It has limited access to functionalities of the main plugin manager.
+
+It can only load files from a given <a href="#file-system">IFileSystem</a> and only save them in their original location.
+
+<a name="state-info-plugin-state" />
+
+### State
+
+This is the loaded <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Plugins#state-class">State class</a> from the plugin DLL.
+
+This instance is meant to interact with the plugin itself and its capabilities.
+
+<a name="state-info-file-system" />
+
+### FileSystem
+
+The <a href="#file-system">IFileSystem</a> from which the file is loaded. It has all the capabilities described for file systems down below.
+
+<a name="state-info-stream-manager" />
+
+### StreamManager
+
+An instance of ``IStreamManager`` to manage all streams opened by the plugin.
+
+A plugin may generally avoid opening Streams that are not located purely in memory.
+The plugin manager will open or close all streams for necessary file operations via ``IStreamManager``.
+
+<a name="state-info-children" />
+
+### ArchiveChildren
+
+If the loaded state is an ``IArchiveState``, the plugin manager can open the files from this archive as well. If that is the case, the loaded states from those files are added to this property.
+
+If the state is closed, all ArchiveChildren will be closed first.
+
+<a name="state-info-parent" />
+
+### ParentStateInfo
+
+Contains the StateInfo the current StateInfo was loaded from.
+
+It's only set, if the file was loaded either from an IArchiveState or from within a plugin.
+
+<a name="state-info-content_changed" />
+
+### ContentChanged
+
+A boolean property that indicates if any information in the loaded file was changed. The <a href="#save-files">SaveFile</a> operation only executes if this property is set to ``true``.
