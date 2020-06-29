@@ -24,7 +24,7 @@ The PluginManager is the core component of Kore and any UI. It loads the plugins
 
 ### Constructors
 
-There is one constructor for the PluginManager. It takes in an <a href="#progress-output">IProgressOutput</a> and a list of plugin directories relative to the applications location.
+There is one constructor for the PluginManager. It takes an <a href="#progress-output">IProgressOutput</a> and a list of plugin directories relative to the applications location.
 
 ```cs
 var progressOutput = new ConcurrentProgress(new NullProgressOutput());
