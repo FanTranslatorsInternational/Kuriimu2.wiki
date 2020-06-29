@@ -689,9 +689,9 @@ This is a static method which statically measures any type given. Since it's a m
 MeasureType will not work if any "dynamic" type is used in the model. Those types include for example:
 - object
 - dynamic
-- string
+- string (if no FixedLength attribute is used)
 - IList
--> and any similar types that need more context than just the type itself to have a set size
+- Any similar types that need more context than just the type itself to have a set size
 
 MeasureType will also ignore some of our attributes, since they are context dependant, such as:
 - Alignment
@@ -723,8 +723,8 @@ Namespace: Komponent.IO
 
 SubStream is an extension for System.IO.Stream. It takes in an input stream, offset and length.
 
-A SubStream constrains access to data in the baseStream to the area defined by offset and length. One can only read and seek in that area. Writing is not possible.<br>
-That extension can be helpful for file formats or data structures that utilize relative offsets. Instead of making those absolute to the fileStream, one can create a SubStream of an area and apply the relative offset directly as an absolute one.
+A SubStream constrains access to data in the baseStream to the area defined by offset and length. One can only read and seek in that area. Writing is not allowed.<br>
+That extension can be helpful for file formats or data structures that utilize relative offsets. Instead of making those absolute to the fileStream, one can create a SubStream of an area and apply the relative offset directly.
 
 Example stream <tt>ms</tt>
 
