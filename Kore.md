@@ -2,18 +2,9 @@
 
 Namespace: Kore
 
-1. <a href="#terminology">Terminology</a>
 1. <a href="#description">Description</a>
-1. <a href="#constructors">Constructors</a>
-1. <a href="#properties">Properties</a>
-1. <a href="#methods">Methods</a>
-1. <a href="#events">Events</a>
-1. <a href="#korefileinfo">KoreFileInfo</a>
-1. <a href="#how-to-use">How to use</a>
-
-<a name="terminology" />
-
-## Terminology
+1. <a href="#plugin-manager">PluginManager</a>
+1. <a href="#state-info">StateInfo</a>
 
 <a name="description" />
 
