@@ -148,14 +148,13 @@ See <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kontra
 #### ILoadFiles
 
 This interface implements an asynchronous method `Load` to have the plugin set the state-specific properties.<br>
-Like `IdentifyAsync`, this method retrieves the parent file system, the path to the file to load, and an `ITemporaryStreamProvider` for the same purpose explained at <a href="#identify-file">IIdentifyFiles</a>.<br>
-Additionally it retrieves an `IProgressContext`, which may communicate progress of the loading process to the user interface.
+Like `IdentifyAsync`, this method retrieves the parent file system, the path to the file to load, and a `LoadContext` for the same purpose explained at <a href="#identify-file">IIdentifyFiles</a>.
 
 #### ISaveFiles
 
 This interface implements an asynchronous method `Save` to have the plugin save the contents of the state-specific properties back to a file.<br>
 This method retrieves the file system and file path to save the file at. Additional files may be created in the same file system.<br>
-Additionally it retrieves an `IProgressContext`, which may communicate progress of the saving process to the user interface.
+Additionally it retrieves a `SaveContext`, whoch may have the same task as the `LoadContext`.
 
 <a name="best-practices" />
 
@@ -185,7 +184,7 @@ You should normally only implement a single `IPluginState` per plugin definition
 You should only include the interfaces that your plugin can properly support. An example of incorrect usage would be to implement `IIdentifyFiles` but then have the `IdentifyAsync` method do a poor job where it returns false-positives very often for files that the plugin doesn't actually deal with.<br>
 If one feature can not be properly supported, the user interface and framework will take care to not make this action possible for the user. So don't be afraid to leave features out!
 
-A special case are plugins which do not implement `IIdentifyFiles`. Those are referred to as "Blind Plugins" and a user can still use such a plugin to load a file. Either by opening a file directly via the plugin manager and giving it the plugins Guid, or after the automatic plugin selection of the plugin manager couldn't resolve a fitting plugin for the given file.
+A special case are plugins which do not implement `IIdentifyFiles`. Those are referred to as "Blind Plugins" and a user can still use such a plugin to load a file. Either by opening a file directly via the plugin manager and giving it the plugins ID, or after the automatic plugin selection of the plugin manager couldn't resolve a fitting plugin for the given file.
 
 <a name="use-template" />
 
