@@ -23,7 +23,7 @@ Kontract contains all interfaces that can be inherited by plugins to ensure prop
 
 ### IArchiveState
 
-This state implements an `IReadOnlyList<ArchiveFileInfo>` property named "Files", which may hold the files loaded from the archive file format. It is recommended to use a <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Komponent#substream">SubStream</a> as the `FileData` stream to reduce memory usage.
+This state implements an `IList<ArchiveFileInfo>` property named "Files", which may hold the files loaded from the archive file format. It is recommended to use a <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Komponent#substream">SubStream</a> as the `FileData` stream to reduce memory usage.
 
 <a name="archive-file-info" />
 
@@ -34,7 +34,7 @@ The `ArchiveFileInfo` is a class offering the base logic for a single file in an
 The class implements the methods `GetFileData` and `SetFileData` to get and set the `FileData` stream and its internal dependencies, such as compression management.<br>
 It also implements a method `SaveFileData` which writes the `FileData` stream to a given stream and its current position.
 
-The class can take in a `Stream` representing the files data and a `UPath` representing the file path/name.<br>
+The class can take in a `Stream` representing the files data and a `UPath` representing the file path.<br>
 Additionally to that, it can also take in an `IKompressionConfiguration` and `int` representing the decompressed size of the data, which allows for a known decompression to be applied to the stream when needed.
 
 More information on `IKompressionConfiguration` and how it is used to implement compression algorithms in general, can be found at [[Kompression]].
