@@ -69,8 +69,7 @@ public class ExamplePlugin : IFilePlugin, IIdentifyFiles
 
     // Allows an identification of one or more files of the parent file system to identify
     // if the given file is the supported file format.
-    public async Task<bool> IdentifyAsync(IFileSystem fileSystem, UPath filePath,
-        ITemporaryStreamProvider temporaryStreamProvider)
+    public async Task<bool> IdentifyAsync(IFileSystem fileSystem, UPath filePath, IdentifyContext context)
     {
         var fileStream = await fileSystem.OpenFileAsync(filePath);
         using var br = new BinaryReaderX(fileStream);
@@ -92,7 +91,7 @@ public class ExamplePlugin : IFilePlugin, IIdentifyFiles
 
 The method `IdentifyAsync` allows for an asynchronous identification of the files contents, if the plugin can handle this file.<br>
 It retrieves the parent file system (either the folder from the disk or another archive plugin's contents) and the file path into this file system to the requested file. This allows for a file format consisting of multiple files to also be identifiable from within other archives.<br>
-Additionally an `ITemporaryStreamProvider` is retrieved to open temporary files. This allows for storing data on the disk instead in memory. After a temporary file is closed it will get deleted from the disk again automatically.
+Additionally an `IdentifyContext` is retrieved, which grants access to progress, logging, and more.
 
 <a name="file-plugin" />
 
@@ -120,15 +119,14 @@ public class ExampleArchiveState : IArchiveState, ILoadFiles, ISaveFiles
     // Indicates if the contents of the format were changed by the user interface
     public bool ContentChanged { get; set; }
 
-    public async Task Load(IFileSystem fileSystem, UPath filePath, ITemporaryStreamProvider temporaryStreamProvider,
-        IProgressContext progress)
+    public async Task Load(IFileSystem fileSystem, UPath filePath, LoadContext context)
     {
         var input = await fileSystem.OpenFileAsync(filePath);
 
         // ... Load archive files from input into 'Files' property
     }
 
-    public Task Save(IFileSystem fileSystem, UPath savePath, IProgressContext progress)
+    public Task Save(IFileSystem fileSystem, UPath savePath, SaveContext context)
     {
         var output = fileSystem.OpenFile(savePath, FileMode.Create);
 
