@@ -70,7 +70,9 @@ Every property beside MaxLength and CanEdit toggle both events.
 
 <a name="type-image" />
 
-### IImageAdapter
+### IImageAdapter [Needs update!!]
+
+Disclaimer: Explanations to image plugins are either outdated or incomplete.
 
 This interface implements an IList<BitmapInfo> in the plugin, which should hold every image of the image format.
 
