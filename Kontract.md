@@ -23,7 +23,7 @@ Kontract contains all interfaces that can be inherited by plugins to ensure prop
 
 ### IArchiveState
 
-This state implements an `IList<ArchiveFileInfo>` property named "Files", which may hold the files loaded from the archive file format. It is recommended to use a <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Komponent#substream">SubStream</a> as the `FileData` stream to reduce memory usage.
+This state implements an `IList<IArchiveFileInfo>` property named "Files", which may hold the files loaded from the archive file format. It is recommended to use a <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Komponent#substream">SubStream</a> as the `FileData` stream to reduce memory usage.
 
 <a name="archive-file-info" />
 
