@@ -15,8 +15,8 @@ Kontract contains all interfaces that can be inherited by plugins to ensure prop
 ## Plugin states
 
 1. <a href="#type-archive">IArchiveState</a>
-1. <a href="#type-image">IImageState</a>
 1. <a href="#type-text">ITextState</a>
+1. <a href="#type-image">IImageState</a>
 1. <a href="#future">Future</a>
 
 <a name="type-archive" />
@@ -43,7 +43,9 @@ More information on `IKompressionConfiguration` and how it is used to implement 
 
 <a name="type-text" />
 
-### ITextAdapter
+### ITextAdapter [Needs update!!]
+
+Disclaimer: Explanations to text plugins is deprecated and refers to an older version of the framework.
 
 This interface implements an IEnumerable<TextEntry> in the plugin, which should hold all text from a text format.
 
