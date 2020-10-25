@@ -116,8 +116,8 @@ public class ExampleArchiveState : IArchiveState, ILoadFiles, ISaveFiles
     // Exposes the loaded files from the archive format to any consuming user interface
     public IReadOnlyList<ArchiveFileInfo> Files { get; private set; }
 
-    // Indicates if the contents of the format were changed by the user interface
-    public bool ContentChanged { get; set; }
+    // Indicates if the contents of the format were changed
+    public bool ContentChanged { get; private set; }
 
     public async Task Load(IFileSystem fileSystem, UPath filePath, LoadContext context)
     {
