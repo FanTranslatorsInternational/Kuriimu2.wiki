@@ -29,7 +29,9 @@ This state implements an `IList<IArchiveFileInfo>` property named "Files", which
 
 #### ArchiveFileInfo
 
-The `ArchiveFileInfo` is a class offering the base logic for a single file in an archive file format.
+The `ArchiveFileInfo` is a class offering the base logic for a single file in a typical archive file format and already implement `IArchiveFileInfo`.
+
+It is recommended to use `ArchiveFileInfo`, as it already implements most basic needs for a single file in our framework. However, you can create your own implementation of `IArchiveFileInfo` to add different or more specific logic you may require.
 
 The class implements the methods `GetFileData` and `SetFileData` to get and set the `FileData` stream and its internal dependencies, such as compression management.<br>
 It also implements a method `SaveFileData` which writes the `FileData` stream to a given stream and its current position.
