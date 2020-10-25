@@ -114,7 +114,7 @@ Optionally it can also implement any state-specific interface to add more functi
 public class ExampleArchiveState : IArchiveState, ILoadFiles, ISaveFiles
 {
     // Exposes the loaded files from the archive format to any consuming user interface
-    public IReadOnlyList<ArchiveFileInfo> Files { get; private set; }
+    public IList<IArchiveFileInfo> Files { get; private set; }
 
     // Indicates if the contents of the format were changed
     public bool ContentChanged { get; private set; }
