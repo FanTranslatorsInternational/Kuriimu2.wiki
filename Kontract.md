@@ -43,6 +43,81 @@ More information on `IKompressionConfiguration` and how it is used to implement 
 
 <a name="type-text" />
 
+### IImageState
+
+This state implements an `IList<IKanvasImage>` property named "Images". It may hold all images the file contains, and their mipmaps.<br>
+This state implements an `EncodingDefinition` property named "EncodingDefinition". It may hold pairs of integral values to their respective `IColorEncoding` or `IIndexEncoding`.
+
+The state and its logic are designed to let the developer do as less manual work with the image as possible, but also give them as much control as necessary to change the decoding/encoding pipeline used by the framework.
+
+#### IKanvasImage
+The `IKanvasImage` is implemented by `KanvasImage` found in <a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kanvas">Kanvas</a>. It wraps around an `ImageInfo` and implements all necessary logic to decode and encode an image given by the `ImageInfo` with the `EncodingDefinition`.
+
+#### ImageInfo
+The `ImageInfo` contains the raw image information needed to describe a full image.<br>
+It may contain the raw pixel data as bytes named `ImageData`,<br>
+the integral value into the EncodingDefinition named `ImageFormat`, and<br>
+the size of the image named `Size`.
+
+If necessary, `ImageInfo` may also contain the raw pixel data as bytes for the palette named `PaletteData`, and<br>
+the integral value into the EncodingDefinition named `PaletteFormat` to decode the palette.
+
+Optionally, an `ImageInfo` may also contain the raw pixel data as bytes named `MipMapData` for each mip map the image might describe.
+
+`Configuration` may only be set and used, if the default pipeline of the framework has to change.
+For example, a developer may set a Swizzle (better known as PixelRemap) depending on the platform the image format is supposed to come from.<br>
+<a href="https://github.com/FanTranslatorsInternational/Kuriimu2/wiki/Kanvas">Kanvas</a> already implements well-known Swizzles for the platforms NDS, 3DS, PSVita, and WiiU.
+
+#### Example
+```cs
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Drawing;
+using System.Linq;
+using System.IO;
+
+using Kontract.Interfaces.Plugins.State;
+using Kontract.Interfaces.FileSystem;
+using Kontract.Models.Image;
+using Kontract.Models.IO;
+using Kontract.Models.Context;
+using Kontract.Kanvas;
+
+using Kanvas;
+using Kanvas.Encoding;
+
+public class State : IImageState, ILoadFiles
+{
+    public EncodingDefinition EncodingDefinition { get; }
+
+    public IList<IKanvasImage> Images { get; }
+
+    public State()
+    {
+        EncodingDefinition = new EncodingDefinition();
+        EncodingDefinition.Add(0, new Rgba(8, 8, 8, 8));  // Defines that integral value 0 connects to encoding RGBA8888
+    }
+
+    public async Task Load(IFileSystem fileSystem, UPath filePath, LoadContext loadContext)
+    {
+        [... Load file from file system]
+        
+        var imageInfos = LoadImageInfos(file);
+        Images = imageInfos.Select(info => new KanvasImage(EncodingDefinition, info)).ToArray();
+    }
+
+    private IList<ImageInfo> LoadImageInfos(Stream file)
+    {
+       [... Read file to retrieve actual information]
+
+        // This creates an image info, which may contain information read from the file
+        // This image info may contain an image of size (1,1) and containing one black pixel encoded with RGBA8888
+        var imageInfo = new ImageInfo(new byte[4], 0, new Size(1, 1));
+        return new List<ImageInfo>{ imageInfo };
+    }
+}
+```
+
 ### ITextAdapter [Needs update!!]
 
 Disclaimer: Explanations to text plugins is deprecated and refers to an older version of the framework.
