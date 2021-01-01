@@ -15,8 +15,8 @@ Kontract contains all interfaces that can be inherited by plugins to ensure prop
 ## Plugin states
 
 1. <a href="#type-archive">IArchiveState</a>
-1. <a href="#type-text">ITextState</a>
 1. <a href="#type-image">IImageState</a>
+1. <a href="#type-text">ITextState</a>
 1. <a href="#future">Future</a>
 
 <a name="type-archive" />
@@ -41,7 +41,7 @@ Additionally to that, it can also take in an `IKompressionConfiguration` and `in
 
 More information on `IKompressionConfiguration` and how it is used to implement compression algorithms in general, can be found at [[Kompression]].
 
-<a name="type-text" />
+<a name="type-image" />
 
 ### IImageState
 
@@ -118,6 +118,8 @@ public class State : IImageState, ILoadFiles
 }
 ```
 
+<a name="type-text" />
+
 ### ITextAdapter [Needs update!!]
 
 Disclaimer: Explanations to text plugins is deprecated and refers to an older version of the framework.
@@ -142,24 +144,6 @@ It implements the following properties:
 * CanEdit; Virtual; Determines whether the text can be edited
 
 Every property beside MaxLength and CanEdit toggle both events.
-
-<a name="type-image" />
-
-### IImageAdapter [Needs update!!]
-
-Disclaimer: Explanations to image plugins are either outdated or incomplete.
-
-This interface implements an IList<BitmapInfo> in the plugin, which should hold every image of the image format.
-
-#### BitmapInfo
-
-BitmapInfo holds information to one image in an image format.
-
-It contains the following properties:
-* Bitmaps; A List<Bitmap>, which holds the main image and all its mipmaps
-* MipMapCount; Virtual; Counts the mip maps of this image
-* Name; The name for this image
-* Size; The dimensions of the main image
 
 <a name="type-game" />
 
