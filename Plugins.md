@@ -50,7 +50,7 @@ Our framework currently has no hot-plug capability. This means that every plugin
 
 ### Plugin Class
 
-The plugin class is the main entry point into a file plugin. It exposes meta data to the file format it supports, allows for a deterministic identification of a given file, and creates the <a href="#plugin-states">plugin state</a>.
+The plugin class is the main entry point into a file plugin. It exposes meta data to the file format it supports, allows for a deterministic identification of a given file, and creates the <a href="#plugin-states">plugin state</a>. The class has to be <b>public</b> in order to be loaded by the framework.
 
 To represent a file format, the plugin class has to inherit from `IFilePlugin`.<br>
 To allow deterministic identification of a file, the plugin class has to additionally inherit from `IIdentifyFiles`.
