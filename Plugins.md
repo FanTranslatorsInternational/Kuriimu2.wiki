@@ -58,6 +58,9 @@ To allow deterministic identification of a file, the plugin class has to additio
 ```cs
 public class ExamplePlugin : IFilePlugin, IIdentifyFiles
 {
+    // The type of files this plugin represents
+    public PluginType PluginType => PluginType.[Type];
+
     // This is the unique plugin id, with which a plugin can be identified in the framework
     public Guid PluginId => Guid.Parse("a-valid-Guid-here");
 
@@ -78,7 +81,7 @@ public class ExamplePlugin : IFilePlugin, IIdentifyFiles
     }
 
     // Creates the plugin state, which implements all the format specific actions and properties
-    public IPluginState CreatePluginState(IPluginManager pluginManager)
+    public IPluginState CreatePluginState(IBaseFileManager pluginManager)
     {
         return new ExampleState();
     }
