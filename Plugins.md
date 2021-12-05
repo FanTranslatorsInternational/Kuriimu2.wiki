@@ -127,6 +127,7 @@ public class ExampleArchiveState : IArchiveState, ILoadFiles, ISaveFiles
         var input = await fileSystem.OpenFileAsync(filePath);
 
         // ... Load archive files from input into 'Files' property
+        // Example: Files = new List<IArchiveFileInfo>(); /* for an empty list of files */
     }
 
     public Task Save(IFileSystem fileSystem, UPath savePath, SaveContext context)
