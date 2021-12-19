@@ -28,7 +28,6 @@ Namespace: Komponent.IO
 1. <a href="#seek-alignment">Alignment</a>
 1. <a href="#read-bits">Bit Reading</a>
 1. <a href="#read-generic">Reading generic types</a>
-1. <a href="#read-nibbles">Reading nibbles</a>
 
 <a name="brx-description" />
 
@@ -232,33 +231,6 @@ using (var brx = new BinaryReaderX(ms)) {
 }
 ```
 
-<a name="read-nibbles" />
-
-### Read nibbles
-
-Nibbles are half a byte (so 4 bits) and can be read with ReadNibble. This extension reads the low nibble first and then high nibble next, regardless of endianess. The stream position advances after the low nibble was read.
-
-Example for reading a class based on the following content of a stream <tt>ms</tt>
-
-```
-34 00 35 44
-```
-
-```cs
-using (var brx = new BinaryReaderX(ms)) {
-    var nib1 = brx.ReadNibble();    //nib1 now contains 4
-    //stream position now is 1
-
-    var nib2 = brx.ReadNibble();    //nib2 now contains 3
-    //stream position is still 1
-
-    brx.ReadNibble();    //read 0; position is 2
-    brx.ReadByte();      //read 0x35; reading anything else beside a nibble,
-                         //will read the next value normally and resets the nibble buffer
-    brx.ReadNibble();    //read 4;
-}
-```
-
 <a name="binarywriterx" />
 
 ## BinaryWriterX
@@ -271,7 +243,6 @@ Namespace: Komponent.IO
 1. <a href="#write-alignment-padding">Alignment/Padding</a>
 1. <a href="#write-bits">Bit Writing</a>
 1. <a href="#write-generic">Writing generic types</a>
-1. <a href="#write-nibbles">Writing nibbles</a>
 
 <a name="bwx-description" />
 
@@ -427,33 +398,6 @@ using (var bwx = new BinaryWriterX(ms)) {
     bwx.WriteType(example);
     //stream now contains
     //"02 2D 00 59 01 00 00 2B D6 95 3B 00 00 00 00 01"
-}
-```
-
-<a name="write-nibbles" />
-
-### Writing nibbles
-
-Nibbles are half a byte (so 4 bits) and can be written with WriteNibble. It writes the low nibble first and then high nibble next, regardless of endianess. The stream position advances after the high nibble was written.
-
-Example for reading a class based on the following content of a stream <tt>ms</tt>
-
-```
-34 00 35 44
-```
-
-```cs
-using (var brx = new BinaryReaderX(ms)) {
-    var nib1 = brx.ReadNibble();    //nib1 now contains 4
-    //stream position now is 1
-
-    var nib2 = brx.ReadNibble();    //nib2 now contains 3
-    //stream position is still 1
-
-    brx.ReadNibble();    //read 0; position is 2
-    brx.ReadByte();      //read 0x35; reading anything else beside a nibble,
-                         //will read the next value normally and resets the nibble buffer
-    brx.ReadNibble();    //read 4;
 }
 ```
 
